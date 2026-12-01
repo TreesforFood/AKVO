@@ -1772,7 +1772,7 @@ WITH combined_monitoring_data AS (
 SELECT * FROM combined_monitoring_data;
 
 ALTER TABLE qgis_tree_monitoring_areas
-ADD COLUMN IF NOT EXISTS edit_confirmation BOOLEAN NOT NULL DEFAULT FALSE;
+ADD COLUMN IF NOT EXISTS edit_confirmation BOOLEAN;
 
 
 -- Insert the new monitoring data from AKVO monitoring table
@@ -1920,7 +1920,7 @@ tree_species_added_other,
 overall_quality_site,
 alert_for_site,
 edit_confirmation)
---centroid_coord
+
 
 SELECT
 odk_tree_monitoring_main.ecosia_site_id AS identifier_akvo,
@@ -1974,7 +1974,7 @@ AND odk_tree_monitoring_main.test = 'valid_data';
 
 ALTER TABLE qgis_tree_monitoring_areas
 ADD COLUMN IF NOT EXISTS fid SERIAL PRIMARY KEY, -- Needed in order to be able to edit in QGIS
-ADD COLUMN IF NOT EXISTS edit_confirmation BOOLEAN NOT NULL DEFAULT FALSE;'''
+ADD COLUMN IF NOT EXISTS edit_confirmation BOOLEAN;'''
 
 conn.commit()
 
@@ -9985,7 +9985,6 @@ GRANT SELECT ON TABLE public.qgis_tree_registration_areas TO ecosia_editing;
 GRANT SELECT ON TABLE public.qgis_tree_registration_points TO ecosia_editing;
 --GRANT SELECT ON TABLE public.qgis_repaired_self_intersection TO ecosia_editing;
 GRANT SELECT ON TABLE public.qgis_tree_monitoring_areas TO ecosia_editing;
-
 GRANT SELECT ON TABLE public.photo_locations TO ecosia_editing;
 GRANT SELECT ON TABLE public.kanop_chloris_uploads_spatial_overview TO ecosia_editing;
 
@@ -10001,18 +10000,11 @@ ALTER TABLE qgis_tree_registration_areas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE qgis_tree_registration_points ENABLE ROW LEVEL SECURITY;
 --ALTER TABLE qgis_repaired_self_intersection ENABLE ROW LEVEL SECURITY;
 ALTER TABLE qgis_tree_monitoring_areas ENABLE ROW LEVEL SECURITY;
---
-
 ALTER TABLE superset_ecosia_tree_registration_photos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kanop_chloris_uploads_spatial_overview ENABLE ROW LEVEL SECURITY;
 
 
 --- ingevoegd:
---CREATE POLICY ecosia_edit_policy ON qgis_repaired_self_intersection
---    FOR ALL
---    TO ecosia_editing
---    USING (true);
-
 CREATE POLICY ecosia_edit_policy ON qgis_tree_registration_areas
     FOR ALL
     TO ecosia_editing
