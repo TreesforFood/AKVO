@@ -458,7 +458,7 @@ while True:
             # --- Batch UPDATE using executemany ---
                 id_list = [item[1] for item in lat_lon_coords]
 
-                write_cur.executemany('''
+                write_cur.execute('''
                     UPDATE selection_uploads_registrations
                     SET geometry = %s
                     WHERE ecosia_site_id = %s
