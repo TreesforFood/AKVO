@@ -458,14 +458,14 @@ while True:
             # --- Batch UPDATE using executemany ---
                 id_list = [item[1] for item in lat_lon_coords]
 
-                write_cur.executemany('''
+                cur.executemany('''
                     UPDATE selection_uploads_registrations
                     SET geometry = %s
                     WHERE ecosia_site_id = %s
                 ''', lat_lon_coords)
 
 
-                write_cur.execute('''
+                cur.execute('''
                 UPDATE selection_uploads_registrations
                 SET geometry = REPLACE(RTRIM(LTRIM(geometry,'POLYGON (('),'))'),',',';')::varchar(50000)
                 WHERE geometry LIKE 'POLYGON%%' AND ecosia_site_id = ANY(%s)''', (id_list,))
@@ -473,7 +473,7 @@ while True:
                 conn.commit()
 
 
-                write_cur.execute('''
+                cur.execute('''
                 UPDATE selection_uploads_registrations
                 SET geometry = REPLACE(RTRIM(LTRIM(geometry,'POINT (('),'))'),',',';')::varchar(50000)
                 WHERE geometry LIKE 'POINT%%' AND ecosia_site_id = ANY(%s)''', (id_list,))
@@ -482,7 +482,7 @@ while True:
                 conn.commit()
 
             # Set instances to monitoring by giving them a '1' value. This is the filter for ODK Collect to monitor specific sites
-                write_cur.execute('''UPDATE selection_uploads_registrations
+                cur.execute('''UPDATE selection_uploads_registrations
                 SET monitor_check = '1'
                 WHERE ecosia_site_id IN %s OR ecosia_site_id IN %s;''', (tuple_contracts, tuple_identifiers))
 
@@ -495,12 +495,12 @@ while True:
                 WHERE ecosia_site_id IN ({})
                 LIMIT 60000'''.format(placeholders)
 
-                write_cur.execute(query, id_list)
+                cur.execute(query, id_list)
 
                 conn.commit()
 
                 # Fetch the results
-                rows = write_cur.fetchall()
+                rows = cur.fetchall()
 
                 # Define the CSV file path
                 csv_file_path = '/Users/edmond/Downloads/output_results.csv'
@@ -519,7 +519,7 @@ while True:
 
 
 
-                rows_dict = write_cur.fetchall()
+                rows_dict = cur.fetchall()
 
 
                 # Convert the postgres data into a dictionary and place these dictionaries into a list
