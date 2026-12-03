@@ -133,7 +133,7 @@ for contracts in tuple_contracts:
 
 # 1. Create the table with the full dataset (no LIMIT)
 cur.execute(
-    '''CREATE TABLE getodk_entities_upload_table_registrations AS
+    '''CREATE TABLE IF NOT EXISTS getodk_entities_upload_table_registrations AS
 
     WITH temp_contract_overview AS (
 
@@ -227,7 +227,130 @@ cur.execute(
     WHERE test = 'This is real, valid data'
     OR test = '')
 
-    SELECT
+    SELECT * FROM temp_contract_overview;''')
+
+conn.commit()
+
+cur.execute('''ALTER TABLE getodk_entities_upload_table_registrations
+ADD COLUMN IF NOT EXISTS uploaded BOOLEAN;''')
+
+conn.commit()
+
+
+# IF the table already exists, we need to do an insert. The table needs to be maintainded because we need to know which sites were already uploaded and which not.
+cur.execute('''INSERT INTO getodk_entities_upload_table_registrations (
+    label,
+    country,
+    organisation,
+    id_planting_site,
+    name_id_planting_site,
+    geometry,
+    contract_number_match_airtable,
+    contract_number,
+    submission,
+    polygon,
+    ecosia_site_id,
+    monitor_check,
+    area_ha,
+    planting_date,
+    landscape_element,
+    tree_number,
+    user_name_enumerator,
+    uploaded
+)
+SELECT
+    DISTINCT(CONCAT('Organisation: ', LOWER(organisation), ' | Contract number: ', contract_number, ' | Site ID: ', REGEXP_REPLACE(id_planting_site, '[^a-zA-Z0-9 ]', '', 'g'), ' | Name owner: ', name_owner , ' | Ecosia site id: ', identifier_akvo)) AS label,
+
+    CASE
+        WHEN country NOTNULL THEN country
+        ELSE 'Country unknown'
+    END AS country,
+
+    CASE
+        WHEN organisation NOTNULL THEN organisation
+        ELSE 'organisation_unknown'
+    END AS organisation,
+
+    id_planting_site,
+
+    CASE
+        WHEN name_owner NOTNULL THEN CONCAT(id_planting_site, ' | ', name_owner)
+        WHEN name_owner = '' THEN CONCAT(id_planting_site, ' | owner unknown')
+        WHEN name_owner ISNULL THEN CONCAT(id_planting_site, ' | owner unknown')
+    END AS name_id_planting_site,
+
+    '' AS geometry,
+
+    CONCAT(
+        CASE
+            WHEN POSITION('.' IN contract_number::varchar(10)) > 0 THEN
+                SUBSTRING(contract_number::varchar(10) FROM 1 FOR POSITION('.' IN contract_number::varchar(10)) - 1)
+            ELSE
+                contract_number::varchar(10)
+        END,
+        '.00'
+    ) AS contract_number_match_airtable,
+
+    contract_number::varchar(10),
+
+    CASE
+        WHEN submission NOTNULL THEN TO_CHAR(submission, 'YYYY-MM-DD')
+        ELSE 'Submission date unknown'
+    END AS submission,
+
+    CASE
+        WHEN polygon IS NOT NULL AND NOT ST_IsEmpty(polygon::geometry)
+        THEN ST_AsText(polygon)
+        WHEN (polygon IS NULL OR ST_IsEmpty(polygon::geometry))
+        AND centroid_coord IS NOT NULL AND ST_IsValid(centroid_coord::geometry) AND NOT ST_IsEmpty(centroid_coord::geometry)
+        THEN ST_AsText(centroid_coord)
+        ELSE NULL
+    END AS polygon,
+
+    identifier_akvo AS ecosia_site_id,
+
+    '' AS monitor_check,
+
+    CASE
+        WHEN calc_area > 0 THEN calc_area
+        ELSE '0'
+    END AS area_ha,
+
+    CASE
+        WHEN planting_date NOTNULL THEN planting_date
+        ELSE 'planting date unknown'
+    END AS planting_date,
+
+    'planting_site' AS landscape_element,
+
+    CASE
+        WHEN tree_number NOTNULL THEN CAST(tree_number AS text)
+        WHEN tree_number ISNULL THEN CAST(0 AS text)
+    END AS tree_number,
+
+    CASE
+        WHEN submitter NOTNULL THEN submitter
+        ELSE 'submitter unknown'
+    END AS user_name_enumerator,
+
+    False as uploaded
+
+FROM
+    akvo_tree_registration_areas_updated
+WHERE
+    test = 'This is real, valid data'
+    OR test = ''
+    AND NOT EXISTS (
+        SELECT 1
+        FROM getodk_entities_upload_table_registrations
+        WHERE ecosia_site_id = akvo_tree_registration_areas_updated.identifier_akvo
+    );''')
+
+conn.commit()
+
+# Create a table for the selection of 40,000 rows to be uploaded in batches
+cur.execute('''CREATE TEMPORARY TABLE selection_uploads_registrations AS
+WITH temporary_uploads AS (SELECT
     ROW_NUMBER()OVER(PARTITION BY label ORDER BY label) AS row_number, --Give duplicates a number higher than 1
     label,
     LOWER(country) AS country,
@@ -244,20 +367,21 @@ cur.execute(
     user_name_enumerator,
     submission AS site_registration_date,
     planting_date,
-    landscape_element
+    landscape_element,
+    uploaded
 
-    FROM temp_contract_overview;''')
+    FROM getodk_entities_upload_table_registrations
+    WHERE uploaded = False
+    LIMIT 40000)
 
-    # ALTER TABLE getodk_entities_upload_table_registrations
-    # ADD COLUMN IF NOT EXISTS already_uploaded_to_odk BOOLEAN NOT NULL DEFAULT FALSE;'''
-    # ORDER BY row_number;''') # Later remove this LIMIT 2000. This is for testing!!!
+    SELECT * FROM temporary_uploads;''')
 
 conn.commit()
 
+cur.execute('''DELETE FROM selection_uploads_registrations WHERE row_number > 1;''')
 
-# 2. Remove the duplicate labels
-cur.execute('''DELETE FROM getodk_entities_upload_table_registrations WHERE row_number > 1;''')
 conn.commit()
+
 
 
 # 3. Define the flip function
@@ -268,60 +392,41 @@ def flip(x, y):
 
 # --- One-time DDL operations (run once, not in loop) ---
 cur.execute('''
-    ALTER TABLE getodk_entities_upload_table_registrations
+    ALTER TABLE selection_uploads_registrations
     ALTER COLUMN row_number TYPE text USING row_number::text;
 ''')
 conn.commit()
 
 cur.execute('''
-    UPDATE getodk_entities_upload_table_registrations
+    UPDATE selection_uploads_registrations
     SET geometry = ''
     WHERE geometry IS NULL OR geometry = '';
 ''')
 conn.commit()
 
-#cur.close()
 
+#batch_size = 40000
 
-batch_size = 500
-offset = 0
-count = 0
 
 # Connect to the Postgresql database on Heroku
 conn = psycopg2.connect(os.environ["DATABASE_URL"], sslmode='require')
-# cur = conn.cursor()
 
 while True:
-    ## Open a fresh cursor for this specific batch iteration
-    #cur = conn.cursor()
-
     # Declare a unique NAME for the cursor to force PostgreSQL to make it a Server-Side Cursor
     # This keeps row data on the database server rather than caching it all in your Python RAM
-    with conn.cursor(name='server_side_batch_fetch_cursor', withhold=True) as stream_cur:
-    # Optimize fetching speed over the network
-        stream_cur.itersize = batch_size
-
-        stream_cur.execute('''
+        cur.execute('''
             SELECT polygon, ecosia_site_id
-            FROM getodk_entities_upload_table_registrations
+            FROM selection_uploads_registrations
             WHERE polygon IS NOT NULL
             AND name_partner IS NOT NULL
             AND contract_number IS NOT NULL
             AND ecosia_site_id IS NOT NULL
             AND (monitor_check IS NULL OR monitor_check != '1');''')
-            #ORDER BY row_number ASC, LIMIT %s;''', (batch_size,))
 
-        rows = stream_cur.fetchmany(batch_size)
-
-        if not rows:
-            break
-
-        print(f"Processing batch starting at offset {offset} with {len(rows)} rows...")
+        rows = cur.fetchall()
 
         id_list = []
         lat_lon_coords = []
-        #rows_dict = []  # Initialize before try
-
 
         for pol, ecosia_id in rows:
 
@@ -354,14 +459,14 @@ while True:
                 id_list = [item[1] for item in lat_lon_coords]
 
                 write_cur.executemany('''
-                    UPDATE getodk_entities_upload_table_registrations
+                    UPDATE selection_uploads_registrations
                     SET geometry = %s
                     WHERE ecosia_site_id = %s
                 ''', lat_lon_coords)
 
 
                 write_cur.execute('''
-                UPDATE getodk_entities_upload_table_registrations
+                UPDATE selection_uploads_registrations
                 SET geometry = REPLACE(RTRIM(LTRIM(geometry,'POLYGON (('),'))'),',',';')::varchar(50000)
                 WHERE geometry LIKE 'POLYGON%%' AND ecosia_site_id = ANY(%s)''', (id_list,))
 
@@ -369,7 +474,7 @@ while True:
 
 
                 write_cur.execute('''
-                UPDATE getodk_entities_upload_table_registrations
+                UPDATE selection_uploads_registrations
                 SET geometry = REPLACE(RTRIM(LTRIM(geometry,'POINT (('),'))'),',',';')::varchar(50000)
                 WHERE geometry LIKE 'POINT%%' AND ecosia_site_id = ANY(%s)''', (id_list,))
                 #AND ecosia_site_id = ANY(%s)''', (tuple(id_list),))
@@ -377,7 +482,7 @@ while True:
                 conn.commit()
 
             # Set instances to monitoring by giving them a '1' value. This is the filter for ODK Collect to monitor specific sites
-                write_cur.execute('''UPDATE getodk_entities_upload_table_registrations
+                write_cur.execute('''UPDATE selection_uploads_registrations
                 SET monitor_check = '1'
                 WHERE ecosia_site_id IN %s OR ecosia_site_id IN %s;''', (tuple_contracts, tuple_identifiers))
 
@@ -386,7 +491,7 @@ while True:
                 #id_list = [item[1] for item in lat_lon_coords]
 
                 placeholders = ','.join(['%s'] * len(id_list))
-                query = '''SELECT * FROM getodk_entities_upload_table_registrations
+                query = '''SELECT * FROM selection_uploads_registrations
                 WHERE ecosia_site_id IN ({})
                 LIMIT 60000'''.format(placeholders)
 
@@ -414,79 +519,90 @@ while True:
 
 
 
-#                 rows_dict = write_cur.fetchall()
-#
-#
-#                 # Convert the postgres data into a dictionary and place these dictionaries into a list
-#
-#                 columns = []
-#                 entities_list = []
-#                 #entities = {}
-#
-#                 for column in write_cur.description:
-#                     print('Column: ', column)
-#                     columns.append(column[0].lower())
-#                 for row in rows_dict:
-#                     entities = {}
-#                     for i in range(len(row)):
-#                         entities[columns[i]] = row[i]
-#                         count += 1
-#                         print("COUNT: ", count)
-#                         if isinstance(row[i], str):
-#                             entities[columns[i]] = row[i].strip()
-#                     entities_list.append(entities.copy())
-#                     for print_id in entities_list:
-#                         print('ENTITY LIST:', print_id[0])
-#
-#
-#                 # --- Merge into ODK Central ---
-#
-#                 client = None
-#
-#                 try:
-#                     client = Client(
-#                         config_path="/app/tmp/pyodk_config.ini",
-#                         cache_path="/app/tmp/pyodk_cache.ini"
-#                     )
-#
-#                     client.open()
-#
-#                     client.entities.merge(entities_list, entity_list_name='registration_trees', project_id=1, match_keys=['ecosia_site_id'], add_new_properties=True, update_matched=True, delete_not_matched=False, source_label_key='label', source_keys=None,create_source=None, source_size=None)
-#
-#                     client.close()
-#
-#                     print(f"Last batch of ({batch_size}) instances at offset {offset} processed.")
-#
-#                     entities_list = []
-#
-#                 except Exception as e:
-#                     print(f"ODK merge failed for batch at offset {offset}: {e}")
-#                     # Optionally: implement retry logic here
-#
-#
-#                 finally:
-#                     if client is not None:
-#                         client.close()  # <-- Always close if it was created
-#
-#
-#                     # --- CRITICAL: Free all memory before next iteration ---
-#                 entities_list.clear()
-#                 #rows_dict.clear() if isinstance(rows_dict, list) else None
-#                 rows_dict = []
-#                 id_list.clear()
-#                 lat_lon_coords.clear()
-#                 #del entities_list, rows_dict, lat_lon_coords, id_list
-#
-#                 # 2. Force Python to immediately release this memory back to the OS
-#                 gc.collect()
-#
-#                 #offset += batch_size
-#                 #print('Next offset: ', offset)
-#
-#                 cur.close()
-#                 #conn.close()
-#
-#
-# # Close connection ONLY when the while loop breaks or crashes entirely
-# conn.close()
-# print("Database connection successfully closed.")
+                rows_dict = write_cur.fetchall()
+
+
+                # Convert the postgres data into a dictionary and place these dictionaries into a list
+
+                columns = []
+                entities_list = []
+                #entities = {}
+
+                for column in write_cur.description:
+                    print('Column: ', column)
+                    columns.append(column[0].lower())
+                for row in rows_dict:
+                    entities = {}
+                    for i in range(len(row)):
+                        entities[columns[i]] = row[i]
+                        count += 1
+                        print("COUNT: ", count)
+                        if isinstance(row[i], str):
+                            entities[columns[i]] = row[i].strip()
+                    entities_list.append(entities.copy())
+                    for print_id in entities_list:
+                        print('ENTITY LIST:', print_id[0])
+
+
+                # --- Merge into ODK Central ---
+
+                client = None
+
+                try:
+                    client = Client(
+                        config_path="/app/tmp/pyodk_config.ini",
+                        cache_path="/app/tmp/pyodk_cache.ini"
+                    )
+
+                    client.open()
+
+                    client.entities.merge(entities_list, entity_list_name='registration_trees', project_id=1, match_keys=['ecosia_site_id'], add_new_properties=True, update_matched=True, delete_not_matched=False, source_label_key='label', source_keys=None,create_source=None, source_size=None)
+
+                    client.close()
+
+                    print(f"Last batch of ({batch_size}) instances at offset {offset} processed.")
+
+                    entities_list = []
+
+                except Exception as e:
+                    print(f"ODK merge failed for batch at offset {offset}: {e}")
+                    # Optionally: implement retry logic here
+
+
+                finally:
+                    if client is not None:
+                        client.close()  # <-- Always close if it was created
+
+
+                    # --- CRITICAL: Free all memory before next iteration ---
+                entities_list.clear()
+                #rows_dict.clear() if isinstance(rows_dict, list) else None
+                rows_dict = []
+                id_list.clear()
+                lat_lon_coords.clear()
+                #del entities_list, rows_dict, lat_lon_coords, id_list
+
+                # 2. Force Python to immediately release this memory back to the OS
+                gc.collect()
+
+                #offset += batch_size
+                #print('Next offset: ', offset)
+
+                cur.close()
+                #conn.close()
+
+
+cur.execute('''UPDATE getodk_entities_upload_table_registrations
+SET uploaded = TRUE
+FROM selection_uploads_registrations
+WHERE selection_uploads_registrations.label = getodk_entities_upload_table_registrations.label;''')
+
+conn.commit()
+
+cur.execute('''DROP TABLE selection_uploads_registrations;''')
+
+conn.commit()
+
+# Close connection ONLY when the while loop breaks or crashes entirely
+conn.close()
+print("Database connection successfully closed.")
