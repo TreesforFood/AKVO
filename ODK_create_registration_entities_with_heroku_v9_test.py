@@ -457,6 +457,7 @@ while True:
             with conn.cursor() as write_cur:
             # --- Batch UPDATE using executemany ---
                 id_list = [item[1] for item in lat_lon_coords]
+                print('id_list: ', id_list)
 
                 write_cur.execute('''
                     UPDATE selection_uploads_registrations
