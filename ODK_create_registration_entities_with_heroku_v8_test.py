@@ -458,14 +458,14 @@ while True:
             # --- Batch UPDATE using executemany ---
                 id_list = [item[1] for item in lat_lon_coords]
 
-                cur.executemany('''
+                write_cur.executemany('''
                     UPDATE selection_uploads_registrations
                     SET geometry = %s
                     WHERE ecosia_site_id = %s
                 ''', lat_lon_coords)
 
 
-                cur.execute('''
+                write_cur.execute('''
                 UPDATE selection_uploads_registrations
                 SET geometry = REPLACE(RTRIM(LTRIM(geometry,'POLYGON (('),'))'),',',';')::varchar(50000)
                 WHERE geometry LIKE 'POLYGON%%' AND ecosia_site_id = ANY(%s)''', (id_list,))
@@ -473,7 +473,7 @@ while True:
                 conn.commit()
 
 
-                cur.execute('''
+                write_cur.execute('''
                 UPDATE selection_uploads_registrations
                 SET geometry = REPLACE(RTRIM(LTRIM(geometry,'POINT (('),'))'),',',';')::varchar(50000)
                 WHERE geometry LIKE 'POINT%%' AND ecosia_site_id = ANY(%s)''', (id_list,))
@@ -482,7 +482,7 @@ while True:
                 conn.commit()
 
             # Set instances to monitoring by giving them a '1' value. This is the filter for ODK Collect to monitor specific sites
-                cur.execute('''UPDATE selection_uploads_registrations
+                write_cur.execute('''UPDATE selection_uploads_registrations
                 SET monitor_check = '1'
                 WHERE ecosia_site_id IN %s OR ecosia_site_id IN %s;''', (tuple_contracts, tuple_identifiers))
 
@@ -492,34 +492,33 @@ while True:
 
                 placeholders = ','.join(['%s'] * len(id_list))
                 query = '''SELECT * FROM selection_uploads_registrations
-                WHERE ecosia_site_id IN ({})
-                LIMIT 60000'''.format(placeholders)
+                WHERE ecosia_site_id IN ({})'''.format(placeholders)
 
-                cur.execute(query, id_list)
+                write_cur.execute(query, id_list)
 
                 conn.commit()
 
-                # Fetch the results
-                rows = cur.fetchall()
+                # # Fetch the results
+                # rows = cur.fetchall()
 
-                # Define the CSV file path
-                csv_file_path = '/Users/edmond/Downloads/output_results.csv'
+                # # Define the CSV file path
+                # csv_file_path = '/Users/edmond/Downloads/output_results.csv'
+                #
+                # # Write the results to a CSV file
+                # with open(csv_file_path, mode='w', newline='', encoding='utf-8') as file:
+                #     writer = csv.writer(file)
+                #
+                #     # Write the header (column names)
+                #     writer.writerow([desc[0] for desc in write_cur.description])
+                #
+                #     # Write the data rows
+                #     writer.writerows(rows)
+                #
+                # print(f"Results written to {csv_file_path}")
 
-                # Write the results to a CSV file
-                with open(csv_file_path, mode='w', newline='', encoding='utf-8') as file:
-                    writer = csv.writer(file)
-
-                    # Write the header (column names)
-                    writer.writerow([desc[0] for desc in write_cur.description])
-
-                    # Write the data rows
-                    writer.writerows(rows)
-
-                print(f"Results written to {csv_file_path}")
 
 
-
-                rows_dict = cur.fetchall()
+                rows_dict = write_cur.fetchall()
 
 
                 # Convert the postgres data into a dictionary and place these dictionaries into a list
