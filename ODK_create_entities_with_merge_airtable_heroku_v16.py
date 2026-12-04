@@ -172,7 +172,7 @@ CASE
     WHEN POSITION('.' IN contract_number::varchar(10)) > 0 THEN
       SUBSTRING(contract_number::varchar(10) FROM 1 FOR POSITION('.' IN contract_number::varchar(10)) - 1)
     ELSE contract_number::varchar(10)
-  END, '.00') AS contract_number_match_airtable,
+    END, '.00') AS contract_number_match_airtable,
 
 contract_number::varchar(10),
 
@@ -239,6 +239,7 @@ geometry,
 geometry_point,
 odk_entity_geometry,
 contract_number,
+contract_number_match_airtable,
 identifier_akvo,
 new_polygon,
 ecosia_site_id,
