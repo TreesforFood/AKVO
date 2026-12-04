@@ -299,6 +299,7 @@ SELECT
     '' AS geometry,
     '' AS geometry_point,
     '' AS odk_entity_geometry,
+
     CONCAT(CASE
             WHEN POSITION('.' IN contract_number::varchar(10)) > 0 THEN
             SUBSTRING(contract_number::varchar(10) FROM 1 FOR POSITION('.' IN contract_number::varchar(10)) - 1)
@@ -337,7 +338,11 @@ WHERE
     test = 'This is real, valid data'
     OR test = ''
     AND identifier_akvo NOT IN (SELECT identifier_akvo FROM getodk_entities_upload_table)
-    AND contract_number_match_airtable IN %s OR ecosia_site_id IN %s;''', (tuple_contracts, tuple_identifiers))
+    AND (CONCAT(CASE
+        WHEN POSITION('.' IN contract_number::varchar(10)) > 0
+        THEN SUBSTRING(contract_number::varchar(10) FROM 1 FOR POSITION('.' IN contract_number::varchar(10)) - 1)
+        ELSE contract_number::varchar(10)
+        END, '.00') IN %s OR ecosia_site_id IN %s;''', (tuple_contracts, tuple_identifiers))
 
 
 cur.execute('''CREATE TEMPORARY TABLE selection_uploads_monitorings AS
