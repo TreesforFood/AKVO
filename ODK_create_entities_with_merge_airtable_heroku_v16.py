@@ -344,6 +344,7 @@ WHERE
         ELSE contract_number::varchar(10)
         END, '.00') IN %s OR ecosia_site_id IN %s;''', (tuple_contracts, tuple_identifiers))
 
+conn.commit()
 
 cur.execute('''CREATE TEMPORARY TABLE selection_uploads_monitorings AS
 SELECT
@@ -370,6 +371,8 @@ SELECT
 FROM
     getodk_entities_upload_table
 LIMIT 40000;''')
+
+conn.commit()
 
 
 # Remove the duplicate labels
