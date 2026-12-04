@@ -327,7 +327,7 @@ SELECT
     COALESCE(NULLIF(CAST(tree_number AS TEXT), ''), '0') AS tree_number,
     COALESCE(NULLIF(submitter, ''), 'submitter unknown') AS user_name_enumerator,
     COALESCE(NULLIF(TO_CHAR(submission, 'YYYY-MM-DD'), ''), 'Submission date unknown') AS site_registration_date,
-    --COALESCE(NULLIF(TO_CHAR(planting_date, 'YYYY-MM-DD'), ''), 'planting date unknown') AS planting_date,
+
     planting_date,
     'planting_site' AS landscape_element,
     False as uploaded
@@ -338,11 +338,15 @@ WHERE
     test = 'This is real, valid data'
     OR test = ''
     AND identifier_akvo NOT IN (SELECT identifier_akvo FROM getodk_entities_upload_table)
-    AND (CONCAT(CASE
+    AND (
+    CONCAT(
+      CASE
         WHEN POSITION('.' IN contract_number::varchar(10)) > 0
         THEN SUBSTRING(contract_number::varchar(10) FROM 1 FOR POSITION('.' IN contract_number::varchar(10)) - 1)
         ELSE contract_number::varchar(10)
-        END, '.00') IN %s OR ecosia_site_id IN %s;''', (tuple_contracts, tuple_identifiers))
+      END, '.00'
+    ) IN %s
+    OR identifier_akvo IN %s);''', (tuple_contracts, tuple_identifiers))
 
 conn.commit()
 
