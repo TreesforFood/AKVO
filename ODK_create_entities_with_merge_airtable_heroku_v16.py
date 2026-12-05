@@ -374,7 +374,7 @@ SELECT
     landscape_element
 FROM
     getodk_entities_upload_table
-LIMIT 10000;''')
+LIMIT 5000;''')
 
 conn.commit()
 
