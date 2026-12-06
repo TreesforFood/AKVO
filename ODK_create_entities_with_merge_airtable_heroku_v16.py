@@ -164,6 +164,7 @@ END AS name_id_planting_site,
 
 '' AS location_area,
 '' AS geometry,
+'' AS polygon,
 '' AS geometry_point,
 '' AS odk_entity_geometry,
 
@@ -237,6 +238,7 @@ id_planting_site,
 name_id_planting_site,
 location_area,
 geometry,
+polygon,
 geometry_point,
 odk_entity_geometry,
 contract_number,
@@ -271,6 +273,7 @@ cur.execute(
     name_id_planting_site,
     location_area,
     geometry,
+    polygon
     geometry_point,
     odk_entity_geometry,
     contract_number_match_airtable,
@@ -296,8 +299,10 @@ SELECT
         NULLIF(CONCAT(id_planting_site, ' | ', NULLIF(name_owner, '')), ' | '),
         CONCAT(id_planting_site, ' | owner unknown')
     ) AS name_id_planting_site,
+
     '' AS location_area,
     '' AS geometry,
+    '' AS polygon,
     '' AS geometry_point,
     '' AS odk_entity_geometry,
 
@@ -361,6 +366,7 @@ SELECT
     name_id_planting_site,
     location_area,
     geometry,
+    polygon,
     geometry_point,
     odk_entity_geometry,
     contract_number,
