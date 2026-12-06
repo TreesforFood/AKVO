@@ -273,7 +273,7 @@ cur.execute(
     name_id_planting_site,
     location_area,
     geometry,
-    polygon
+    polygon,
     geometry_point,
     odk_entity_geometry,
     contract_number_match_airtable,
