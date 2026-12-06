@@ -377,7 +377,7 @@ SELECT
     tree_number,
     user_name_enumerator,
     site_registration_date,
-    planting_date::text,
+    --planting_date::text,
     landscape_element
 FROM
     getodk_entities_upload_table
@@ -467,7 +467,7 @@ SET row_number = row_number::text;''')
 conn.commit()
 
 # Select all rows and fetch them all
-cur.execute('''SELECT * FROM selection_uploads_monitorings''')
+cur.execute('''SELECT * FROM selection_uploads_monitorings;''')
 conn.commit()
 
 rows_dict = cur.fetchall()
