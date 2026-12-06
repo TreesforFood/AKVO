@@ -203,11 +203,10 @@ ELSE '0'
 END AS area_ha,
 
 CASE -- Fields can not be empty when uploaded to the entity list of ODK. If so, ODK gives a 'no string' error
-WHEN planting_date NOTNULL
-THEN planting_date
-WHEN planting_date = ''
-THEN planting_date = '2000-01-01'
-ELSE '2000-01-01'
+  WHEN planting_date IS NOT NULL THEN planting_date
+  WHEN planting_date = '' THEN '2000-01-01'
+  WHEN planting_date IS NULL THEN '2000-01-01'
+  ELSE '2000-01-01'
 END AS planting_date,
 
 'planting_site' AS landscape_element,
