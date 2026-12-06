@@ -370,7 +370,7 @@ SELECT
     tree_number,
     user_name_enumerator,
     site_registration_date,
-    planting_date,
+    planting_date::text,
     landscape_element
 FROM
     getodk_entities_upload_table
