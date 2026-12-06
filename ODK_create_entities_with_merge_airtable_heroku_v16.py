@@ -369,7 +369,7 @@ SELECT
     polygon,
     geometry_point,
     odk_entity_geometry,
-    contract_number,
+    contract_number::text,
     identifier_akvo,
     new_polygon,
     ecosia_site_id,
