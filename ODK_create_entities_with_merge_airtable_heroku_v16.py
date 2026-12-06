@@ -333,8 +333,9 @@ SELECT
     COALESCE(NULLIF(CAST(tree_number AS TEXT), ''), '0') AS tree_number,
     COALESCE(NULLIF(submitter, ''), 'submitter unknown') AS user_name_enumerator,
     COALESCE(NULLIF(TO_CHAR(submission, 'YYYY-MM-DD'), ''), 'Submission date unknown') AS site_registration_date,
-
-    planting_date,
+    COALESCE(NULLIF(TO_CHAR(planting_date, 'YYYY-MM-DD'), ''), 'Submission date unknown') AS site_registration_date,
+    COALESCE(NULLIF(planting_date, ''), 'planting date unknown') AS planting_date,
+    --planting_date,
     'planting_site' AS landscape_element,
     False as uploaded
 
