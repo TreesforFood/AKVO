@@ -350,7 +350,7 @@ WHERE
 
 conn.commit()
 
-cur.execute('''CREATE TEMPORARY TABLE selection_uploads_monitorings AS
+cur.execute('''CREATE TABLE selection_uploads_monitorings AS
 SELECT
     ROW_NUMBER()OVER(PARTITION BY label ORDER BY label) AS row_number, --Give duplicates a number higher than 1,
     label,
@@ -486,7 +486,7 @@ client = Client(config_path="/app/tmp/pyodk_config.ini", cache_path="/app/tmp/py
 
 client.open()
 
-client.entities.merge(entities_list, entity_list_name='monitoring_trees', project_id=1, match_keys=None, add_new_properties=True, update_matched=True, delete_not_matched=False, source_label_key='label', source_keys=None,create_source=None, source_size=None)
+client.entities.merge(entities_list, entity_list_name='monitoring_trees', project_id=1, match_keys=None, add_new_properties=True, update_matched=True, delete_not_matched=True, source_label_key='label', source_keys=None,create_source=None, source_size=None)
 
 client.close()
 
@@ -497,8 +497,8 @@ WHERE selection_uploads_registrations.label = getodk_entities_upload_table.label
 
 conn.commit()
 
-cur.execute('''DROP TABLE selection_uploads_monitorings;''')
+#cur.execute('''DROP TABLE selection_uploads_monitorings;''')
 
-conn.commit()
+#conn.commit()
 
 cur.close()
