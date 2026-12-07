@@ -342,16 +342,16 @@ SELECT
 FROM
     akvo_tree_registration_areas_updated
 WHERE
-    test = 'This is real, valid data'
-    OR test = ''
-    AND identifier_akvo NOT IN (SELECT identifier_akvo FROM getodk_entities_upload_table)
-    AND (
+    identifier_akvo NOT IN (SELECT identifier_akvo FROM getodk_entities_upload_table)
+    AND (test = 'This is real, valid data'
+    OR test = '')
+    AND ((
     CONCAT(
       CASE
         WHEN POSITION('.' IN contract_number::varchar(10)) > 0
         THEN SUBSTRING(contract_number::varchar(10) FROM 1 FOR POSITION('.' IN contract_number::varchar(10)) - 1)
         ELSE contract_number::varchar(10)
-      END, '.00') IN %s OR identifier_akvo IN %s);''', (tuple_contracts, tuple_identifiers))
+      END, '.00') IN %s OR identifier_akvo IN %s));''', (tuple_contracts, tuple_identifiers))
 
 conn.commit()
 
