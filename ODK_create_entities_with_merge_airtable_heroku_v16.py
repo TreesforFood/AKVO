@@ -38,9 +38,9 @@ with open(file_path, "w") as file:
 conn = psycopg2.connect(os.environ["DATABASE_URL"], sslmode='require')
 cur = conn.cursor()
 
-# Drop the latests upload table
-cur.execute('''DROP TABLE IF EXISTS getodk_entities_upload_table;''')
-conn.commit()
+# # Drop the latests upload table
+# cur.execute('''DROP TABLE IF EXISTS getodk_entities_upload_table;''')
+# conn.commit()
 
 #Create empty contract list to collect all activated contracts for monitoring
 list_contracts = []
@@ -511,7 +511,7 @@ WHERE getodk_entities_upload_table.label = selection_uploads_monitorings.label;'
 
 conn.commit()
 
-#cur.execute('''DROP TABLE selection_uploads_monitorings;''')
+cur.execute('''DROP TABLE selection_uploads_monitorings;''')
 
 #conn.commit()
 
