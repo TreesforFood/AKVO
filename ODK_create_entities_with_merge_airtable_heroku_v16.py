@@ -265,6 +265,8 @@ ADD COLUMN IF NOT EXISTS uploaded BOOLEAN DEFAULT False;''')
 
 conn.commit()
 
+
+# Be carefull with this insert and make sure it does not generate duplicates!!! If a problem occurs, check this first!
 cur.execute(
 '''INSERT INTO getodk_entities_upload_table (
     label,
@@ -384,7 +386,7 @@ FROM
 
 -- This seperation is needed because otherwise the LIMIT would be dominant over the 'uploaded = False' selection
 SELECT * FROM filtered_data
-LIMIT 100;''')
+LIMIT 1000;''')
 
 conn.commit()
 
