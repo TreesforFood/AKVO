@@ -334,7 +334,7 @@ SELECT
     COALESCE(NULLIF(submitter, ''), 'submitter unknown') AS user_name_enumerator,
     COALESCE(NULLIF(TO_CHAR(submission, 'YYYY-MM-DD'), ''), 'Submission date unknown') AS site_registration_date,
     COALESCE(NULLIF(planting_date, ''), 'planting date unknown') AS planting_date,
-    --planting_date,
+
     'planting_site' AS landscape_element,
     False as uploaded
 
@@ -381,6 +381,7 @@ SELECT
     landscape_element
 FROM
     getodk_entities_upload_table
+    WHERE uploaded = False
 LIMIT 100;''')
 
 conn.commit()
