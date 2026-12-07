@@ -177,7 +177,7 @@ CASE
 
 contract_number::varchar(10),
 
-'' AS identifier_akvo,
+identifier_akvo,
 
 CASE -- Fields can not be empty when uploaded to the entity list of ODK. If so, ODK gives a 'no string' error
 WHEN submission NOTNULL
@@ -337,7 +337,7 @@ SELECT
     COALESCE(NULLIF(planting_date, ''), 'planting date unknown') AS planting_date,
 
     'planting_site' AS landscape_element,
-    False as uploaded
+    False AS uploaded
 
 FROM
     akvo_tree_registration_areas_updated
@@ -351,9 +351,7 @@ WHERE
         WHEN POSITION('.' IN contract_number::varchar(10)) > 0
         THEN SUBSTRING(contract_number::varchar(10) FROM 1 FOR POSITION('.' IN contract_number::varchar(10)) - 1)
         ELSE contract_number::varchar(10)
-      END, '.00'
-    ) IN %s
-    OR identifier_akvo IN %s);''', (tuple_contracts, tuple_identifiers))
+      END, '.00') IN %s OR identifier_akvo IN %s);''', (tuple_contracts, tuple_identifiers))
 
 conn.commit()
 
