@@ -357,9 +357,9 @@ WHERE
 
 conn.commit()
 
-rows_count = cur.fetchall()
-count_sites = len(rows_count)  # Directly use the length of the list
-print('Total sites to be uploaded for monitoring:', count_sites)
+# rows_count = cur.fetchall()
+# count_sites = len(rows_count)  # Directly use the length of the list
+# print('Total sites to be uploaded for monitoring:', count_sites)
 
 
 cur.execute('''CREATE TABLE selection_uploads_monitorings AS
