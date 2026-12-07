@@ -380,8 +380,7 @@ WITH filtered_data AS (SELECT
     user_name_enumerator,
     site_registration_date,
     planting_date::text,
-    landscape_element,
-    uploaded
+    landscape_element
 FROM
     getodk_entities_upload_table
     WHERE getodk_entities_upload_table.uploaded = False)
