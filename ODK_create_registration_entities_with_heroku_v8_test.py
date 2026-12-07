@@ -115,19 +115,19 @@ for x in result:
             continue
 
 
-tuple_contracts = tuple(list_contracts)
-list_identifiers_clean = []
-for i in list_identifiers:
-    j = ''.join(i.split())  # Removes ALL whitespace (spaces, tabs, newlines, etc.)
-    list_identifiers_clean.append(j)
-
-tuple_identifiers = tuple(list_identifiers_clean)
-
-print(tuple_identifiers)
-count_contracts = 0
-for contracts in tuple_contracts:
-    count_contracts += 1
-    print(count_contracts, contracts)
+# tuple_contracts = tuple(list_contracts)
+# list_identifiers_clean = []
+# for i in list_identifiers:
+#     j = ''.join(i.split())  # Removes ALL whitespace (spaces, tabs, newlines, etc.)
+#     list_identifiers_clean.append(j)
+#
+# tuple_identifiers = tuple(list_identifiers_clean)
+#
+# print(tuple_identifiers)
+# count_contracts = 0
+# for contracts in tuple_contracts:
+#     count_contracts += 1
+#     print(count_contracts, contracts)
 
 ###################################
 
@@ -333,18 +333,18 @@ SELECT
         ELSE 'submitter unknown'
     END AS user_name_enumerator,
 
-    False as uploaded
+    False AS uploaded
 
 FROM
     akvo_tree_registration_areas_updated
 WHERE
-    test = 'This is real, valid data'
-    OR test = ''
-    AND NOT EXISTS (
+NOT EXISTS (
         SELECT 1
         FROM getodk_entities_upload_table_registrations
-        WHERE ecosia_site_id = akvo_tree_registration_areas_updated.identifier_akvo
-    );''')
+        WHERE getodk_entities_upload_table_registrations.ecosia_site_id = akvo_tree_registration_areas_updated.identifier_akvo
+    )
+    AND (test = 'This is real, valid data'
+        OR test = '');''')
 
 conn.commit()
 
@@ -371,10 +371,11 @@ WITH temporary_uploads AS (SELECT
     uploaded
 
     FROM getodk_entities_upload_table_registrations
-    WHERE uploaded = False
-    LIMIT 40000)
+    WHERE uploaded = False)
 
-    SELECT * FROM temporary_uploads;''')
+    -- LIMIT must be done seperately from the 'uploaded = False' because else LIMIT dominates.
+    SELECT * FROM temporary_uploads
+    LIMIT 2000;''')
 
 conn.commit()
 
@@ -437,7 +438,7 @@ while True:
 
                 geometries = wkt.loads(pol)
 
-                #for lon_lat in geometries:
+                # for lon_lat in geometries:
                 lat_lon_coords.append((transform(flip, geometries).wkt, ecosia_id))
                 id_list.append(ecosia_id)
 
@@ -458,11 +459,10 @@ while True:
             # --- Batch UPDATE using executemany ---
                 id_list = [item[1] for item in lat_lon_coords]
 
-                write_cur.execute('''
+                write_cur.executemany('''
                     UPDATE selection_uploads_registrations
                     SET geometry = %s
-                    WHERE ecosia_site_id = %s
-                ''', lat_lon_coords)
+                    WHERE ecosia_site_id = %s;''', lat_lon_coords)
 
 
                 write_cur.execute('''
@@ -488,8 +488,6 @@ while True:
 
                 conn.commit()
 
-                #id_list = [item[1] for item in lat_lon_coords]
-
                 placeholders = ','.join(['%s'] * len(id_list))
                 query = '''SELECT * FROM selection_uploads_registrations
                 WHERE ecosia_site_id IN ({})'''.format(placeholders)
@@ -497,25 +495,6 @@ while True:
                 write_cur.execute(query, id_list)
 
                 conn.commit()
-
-                # # Fetch the results
-                # rows = cur.fetchall()
-
-                # # Define the CSV file path
-                # csv_file_path = '/Users/edmond/Downloads/output_results.csv'
-                #
-                # # Write the results to a CSV file
-                # with open(csv_file_path, mode='w', newline='', encoding='utf-8') as file:
-                #     writer = csv.writer(file)
-                #
-                #     # Write the header (column names)
-                #     writer.writerow([desc[0] for desc in write_cur.description])
-                #
-                #     # Write the data rows
-                #     writer.writerows(rows)
-                #
-                # print(f"Results written to {csv_file_path}")
-
 
 
                 rows_dict = write_cur.fetchall()
@@ -584,23 +563,21 @@ while True:
                 # 2. Force Python to immediately release this memory back to the OS
                 gc.collect()
 
-                #offset += batch_size
-                #print('Next offset: ', offset)
-
-                cur.close()
-                #conn.close()
 
 
-cur.execute('''UPDATE getodk_entities_upload_table_registrations
+write_cur.execute('''UPDATE getodk_entities_upload_table_registrations
 SET uploaded = TRUE
 FROM selection_uploads_registrations
 WHERE selection_uploads_registrations.label = getodk_entities_upload_table_registrations.label;''')
 
 conn.commit()
 
-cur.execute('''DROP TABLE selection_uploads_registrations;''')
+write_cur.execute('''DROP TABLE selection_uploads_registrations;''')
 
 conn.commit()
+
+cur.close()
+#conn.close()
 
 # Close connection ONLY when the while loop breaks or crashes entirely
 conn.close()
