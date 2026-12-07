@@ -102,9 +102,9 @@ for x in result:
                     for x in list_identifiers_specific_to_monitor:
                         list_identifiers.append(x)
                         # check number of identifiers for a certain contract
-                        if contract_id == '190.00':
-                            count_identifiers += 1
-                            print(count_identifiers, x)
+                        # if contract_id == '190.00':
+                        #     count_identifiers += 1
+                        #     print(count_identifiers, x)
 
 
 
@@ -256,11 +256,12 @@ landscape_element
 FROM temp_contract_overview
 
 where contract_number_match_airtable IN %s OR ecosia_site_id IN %s;''', (tuple_contracts, tuple_identifiers))
+
 conn.commit()
 
 
 cur.execute('''ALTER TABLE getodk_entities_upload_table
-ADD COLUMN IF NOT EXISTS uploaded BOOLEAN DEFAULT false;''')
+ADD COLUMN IF NOT EXISTS uploaded BOOLEAN DEFAULT False;''')
 
 conn.commit()
 
