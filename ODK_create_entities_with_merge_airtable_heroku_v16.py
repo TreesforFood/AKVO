@@ -382,7 +382,7 @@ SELECT
 FROM
     getodk_entities_upload_table
     WHERE uploaded = False
-LIMIT 100;''')
+    LIMIT 100;''')
 
 conn.commit()
 
@@ -468,29 +468,7 @@ SET row_number = row_number::text;''')
 conn.commit()
 
 # Select all rows and fetch them all
-cur.execute('''SELECT
-ROW_NUMBER()OVER(PARTITION BY label ORDER BY label) AS row_number, --Give duplicates a number higher than 1,
-label,
-country,
-organisation,
-id_planting_site,
-name_id_planting_site,
-location_area,
-geometry,
-polygon,
-geometry_point,
-odk_entity_geometry,
-contract_number::text,
-identifier_akvo,
-new_polygon,
-ecosia_site_id,
-area_ha,
-tree_number,
-user_name_enumerator,
-site_registration_date,
-planting_date::text,
-landscape_element
-FROM selection_uploads_monitorings;''')
+cur.execute('''SELECT * FROM selection_uploads_monitorings;''')
 conn.commit()
 
 rows_dict = cur.fetchall()
