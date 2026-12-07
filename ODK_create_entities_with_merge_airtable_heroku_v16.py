@@ -386,7 +386,7 @@ FROM
 
 -- This seperation is needed because otherwise the LIMIT would be dominant over the 'uploaded = False' selection
 SELECT * FROM filtered_data
-LIMIT 1000;''')
+LIMIT 10000;''')
 
 conn.commit()
 
