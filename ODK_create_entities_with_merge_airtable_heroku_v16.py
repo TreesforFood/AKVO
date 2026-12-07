@@ -510,8 +510,8 @@ WHERE getodk_entities_upload_table.label = selection_uploads_monitorings.label;'
 
 conn.commit()
 
-cur.execute('''DROP TABLE selection_uploads_monitorings;''')
+#cur.execute('''DROP TABLE selection_uploads_monitorings;''')
 
-conn.commit()
+#conn.commit()
 
 cur.close()
