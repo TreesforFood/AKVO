@@ -357,6 +357,11 @@ WHERE
 
 conn.commit()
 
+rows_count = cur.fetchall()
+count_sites = len(rows_count)  # Directly use the length of the list
+print('Total sites to be uploaded for monitoring:', count_sites)
+
+
 cur.execute('''CREATE TABLE selection_uploads_monitorings AS
 WITH filtered_data AS (SELECT
     ROW_NUMBER()OVER(PARTITION BY label ORDER BY label) AS row_number, --Give duplicates a number higher than 1,
@@ -386,7 +391,7 @@ FROM
 
 -- This seperation is needed because otherwise the LIMIT would be dominant over the 'uploaded = False' selection
 SELECT * FROM filtered_data
-LIMIT 10000;''')
+LIMIT 5000;''')
 
 conn.commit()
 
