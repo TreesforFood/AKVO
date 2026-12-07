@@ -357,7 +357,7 @@ WHERE
 conn.commit()
 
 cur.execute('''CREATE TABLE selection_uploads_monitorings AS
-SELECT
+WITH filtered_data AS SELECT(
     ROW_NUMBER()OVER(PARTITION BY label ORDER BY label) AS row_number, --Give duplicates a number higher than 1,
     label,
     country,
@@ -381,8 +381,11 @@ SELECT
     landscape_element
 FROM
     getodk_entities_upload_table
-    WHERE uploaded = False
-    LIMIT 100;''')
+    WHERE uploaded = False)
+
+-- This seperation is needed because otherwise the LIMIT would be dominant over the 'uploaded = False' selection
+SELECT * FROM filtered_data
+LIMIT 100;''')
 
 conn.commit()
 
