@@ -357,7 +357,7 @@ WHERE
 conn.commit()
 
 cur.execute('''CREATE TABLE selection_uploads_monitorings AS
-WITH filtered_data AS SELECT(
+WITH filtered_data AS (SELECT
     ROW_NUMBER()OVER(PARTITION BY label ORDER BY label) AS row_number, --Give duplicates a number higher than 1,
     label,
     country,
