@@ -130,6 +130,8 @@ for contracts in tuple_contracts:
     print(count_contracts, contracts)
 
 
+cur.execute('''DROP TABLE selection_uploads_monitorings;''')
+
 # Select entities to upload to GetODK. Note that the label column of the ODK entities table does not accept strange characters. So these are removed in this sql
 # Also duplicate labels should be avoided!
 cur.execute(
@@ -378,10 +380,11 @@ WITH filtered_data AS (SELECT
     user_name_enumerator,
     site_registration_date,
     planting_date::text,
-    landscape_element
+    landscape_element,
+    uploaded
 FROM
     getodk_entities_upload_table
-    WHERE uploaded = False)
+    WHERE getodk_entities_upload_table.uploaded = False)
 
 -- This seperation is needed because otherwise the LIMIT would be dominant over the 'uploaded = False' selection
 SELECT * FROM filtered_data
