@@ -130,7 +130,7 @@ for contracts in tuple_contracts:
     print(count_contracts, contracts)
 
 
-cur.execute('''DROP TABLE selection_uploads_monitorings;''')
+cur.execute('''DROP TABLE IF EXISTS selection_uploads_monitorings;''')
 
 # Select entities to upload to GetODK. Note that the label column of the ODK entities table does not accept strange characters. So these are removed in this sql
 # Also duplicate labels should be avoided!
