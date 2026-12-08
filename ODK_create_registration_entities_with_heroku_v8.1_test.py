@@ -42,7 +42,7 @@ with open(file_path, "w") as file:
 conn = psycopg2.connect(os.environ["DATABASE_URL"], sslmode='require')
 cur = conn.cursor()
 
-cur.execute('''DROP TABLE selection_uploads_registrations;''')
+cur.execute('''DROP TABLE IF EXISTS selection_uploads_registrations;''')
 
 # 1. Create the table with the full dataset (no LIMIT)
 cur.execute(
