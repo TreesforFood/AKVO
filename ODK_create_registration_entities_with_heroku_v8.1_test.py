@@ -170,9 +170,7 @@ cur.execute(
         contract_number::varchar(10)
     END,
     '.00'
-    ) AS contract_number_match_airtable,
-
-    contract_number::varchar(10),
+    ) AS contract_number,
 
     CASE -- Fields can not be empty when uploaded to the entity list of ODK. If so, ODK gives a 'no string' error
     WHEN submission NOTNULL
@@ -243,7 +241,6 @@ cur.execute('''INSERT INTO getodk_entities_upload_table_registrations (
     id_planting_site,
     name_id_planting_site,
     geometry,
-    contract_number_match_airtable,
     contract_number,
     submission,
     polygon,
@@ -287,9 +284,7 @@ SELECT
                 contract_number::varchar(10)
         END,
         '.00'
-    ) AS contract_number_match_airtable,
-
-    contract_number::varchar(10),
+    ) AS contract_number,
 
     CASE
         WHEN submission NOTNULL THEN TO_CHAR(submission, 'YYYY-MM-DD')
@@ -365,8 +360,7 @@ WITH temporary_uploads AS (SELECT
     user_name_enumerator,
     submission AS site_registration_date,
     planting_date,
-    landscape_element,
-    uploaded
+    landscape_element
 
     FROM getodk_entities_upload_table_registrations
     WHERE uploaded = False)
