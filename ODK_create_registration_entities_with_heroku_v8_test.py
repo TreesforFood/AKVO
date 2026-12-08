@@ -521,7 +521,11 @@ while True:
                             entities[columns[i]] = row[i].strip()
                     entities_list.append(entities.copy())
                     for print_id in entities_list:
-                        print('ENTITY LIST:', print_id[0])
+                        try:
+                            print('ENTITY LIST:', print_id[0])
+                        except KeyError:
+                            continue
+
 
 
                 # --- Merge into ODK Central ---
