@@ -273,7 +273,7 @@ WITH temporary_uploads AS (SELECT
 
     -- LIMIT must be done seperately from the 'uploaded = False' because else LIMIT dominates.
     SELECT * FROM temporary_uploads
-    LIMIT 2000;''')
+    LIMIT 100;''')
 
 conn.commit()
 
