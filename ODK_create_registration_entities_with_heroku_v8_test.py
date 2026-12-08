@@ -122,7 +122,7 @@ for i in list_identifiers:
     list_identifiers_clean.append(j)
 
 tuple_identifiers = tuple(list_identifiers_clean)
-#
+
 # print(tuple_identifiers)
 # count_contracts = 0
 # for contracts in tuple_contracts:
@@ -130,6 +130,8 @@ tuple_identifiers = tuple(list_identifiers_clean)
 #     print(count_contracts, contracts)
 
 ###################################
+
+cur.execute('''DROP TABLE selection_uploads_registrations;''')
 
 # 1. Create the table with the full dataset (no LIMIT)
 cur.execute(
