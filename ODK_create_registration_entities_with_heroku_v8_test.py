@@ -115,13 +115,13 @@ for x in result:
             continue
 
 
-# tuple_contracts = tuple(list_contracts)
-# list_identifiers_clean = []
-# for i in list_identifiers:
-#     j = ''.join(i.split())  # Removes ALL whitespace (spaces, tabs, newlines, etc.)
-#     list_identifiers_clean.append(j)
-#
-# tuple_identifiers = tuple(list_identifiers_clean)
+tuple_contracts = tuple(list_contracts)
+list_identifiers_clean = []
+for i in list_identifiers:
+    j = ''.join(i.split())  # Removes ALL whitespace (spaces, tabs, newlines, etc.)
+    list_identifiers_clean.append(j)
+
+tuple_identifiers = tuple(list_identifiers_clean)
 #
 # print(tuple_identifiers)
 # count_contracts = 0
