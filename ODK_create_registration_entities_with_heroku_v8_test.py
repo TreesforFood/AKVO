@@ -349,7 +349,7 @@ NOT EXISTS (
 conn.commit()
 
 # Create a table for the selection of 40,000 rows to be uploaded in batches
-cur.execute('''CREATE TEMPORARY TABLE selection_uploads_registrations AS
+cur.execute('''CREATE TABLE selection_uploads_registrations AS
 WITH temporary_uploads AS (SELECT
     ROW_NUMBER()OVER(PARTITION BY label ORDER BY label) AS row_number, --Give duplicates a number higher than 1
     label,
