@@ -42,91 +42,6 @@ with open(file_path, "w") as file:
 conn = psycopg2.connect(os.environ["DATABASE_URL"], sslmode='require')
 cur = conn.cursor()
 
-
-###################################
-# #Create empty contract list to collect all activated contracts for monitoring
-# list_contracts = []
-# list_identifiers = []
-
-# Connect to Airtable
-# auth_token = os.environ["TOKEN_AIRTABLE"]
-# headers = {"Authorization": f"Bearer {auth_token}"}
-# url_contracts = os.environ["URL_AIRTABLE_CONTRACTS"]
-# response = requests.get(url_contracts, headers=headers)
-# data_contracts = response.json()
-
-
-# # Pagination function to parse through all Airtable pages (Each Airtable page has 100 rows).
-# global offset
-# offset = '0'
-# result = []
-# desired_users = {}
-#
-# while True :
-#     url = "https://api.airtable.com/v0/appkx2PPsqz3axWDy/Contracts"
-#
-#     try :
-#         response= requests.get(url +'?offset=' + offset, headers=headers)
-#         response_Table = response.json()
-#         records = list(response_Table['records'])
-#         result.append(records)
-#         #print(records[0]['fields']['Username'] , len(records))
-#
-#         try :
-#             offset = response_Table['offset']
-#
-#         except Exception as ex:
-#             break
-#
-#     except error as e:
-#         print('Error: ', e)
-#
-# count = 0
-
-# # Get the results from the pagination function
-# for x in result:
-#     for y in x:
-#         #print(y)
-#         contracts = y['fields']['ID']
-#         contract_id = str(contracts)+'.00'
-#         #print(contracts)
-#         try:
-#             confirmation_monitoring = y['fields']['monitor?']
-#             #print(confirmation_monitoring)
-#             if confirmation_monitoring is True: # Returns true if activated. If not activated it loops into the python Except
-#                 try:
-#                     check_availability_identifiers_akvo = y['fields']['sites for monitor']
-#                 except KeyError:
-#                 # Only store contract numbers where no identifier is given. If an identifier is given, no contract number must be added to the list/tuple
-#                     list_contracts.append(contract_id)
-#                     #tuple_contracts_to_monitor = tuple(list_contracts)
-#                     #print("TEST 3 contracts: ", list_contracts)
-#                 else:
-#                     list_identifiers_specific_to_monitor = y['fields']['sites for monitor'].split(",")
-#                     count_identifiers = 0
-#                     for x in list_identifiers_specific_to_monitor:
-#                         list_identifiers.append(x)
-#
-#         except KeyError:
-#             continue
-#
-#
-# tuple_contracts = tuple(list_contracts)
-# list_identifiers_clean = []
-# for i in list_identifiers:
-#     j = ''.join(i.split())  # Removes ALL whitespace (spaces, tabs, newlines, etc.)
-#     list_identifiers_clean.append(j)
-#
-# tuple_identifiers = tuple(list_identifiers_clean)
-#
-# # print(tuple_identifiers)
-# # count_contracts = 0
-# # for contracts in tuple_contracts:
-# #     count_contracts += 1
-# #     print(count_contracts, contracts)
-#
-# ###################################
-
 cur.execute('''DROP TABLE selection_uploads_registrations;''')
 
 # 1. Create the table with the full dataset (no LIMIT)
@@ -163,14 +78,11 @@ cur.execute(
     '' AS geometry,
 
     CONCAT(
-    CASE
+        CASE
         WHEN POSITION('.' IN contract_number::varchar(10)) > 0 THEN
         SUBSTRING(contract_number::varchar(10) FROM 1 FOR POSITION('.' IN contract_number::varchar(10)) - 1)
-        ELSE
-        contract_number::varchar(10)
-    END,
-    '.00'
-    ) AS contract_number,
+        ELSE contract_number::varchar(10)
+        END, '.00') AS contract_number,
 
     CASE -- Fields can not be empty when uploaded to the entity list of ODK. If so, ODK gives a 'no string' error
     WHEN submission NOTNULL
@@ -190,12 +102,10 @@ cur.execute(
 
     identifier_akvo AS ecosia_site_id,
 
-    '' AS monitor_check,
-
     CASE -- Fields can not be empty when uploaded to the entity list of ODK. If so, ODK gives a 'no string' error
     WHEN calc_area > 0
-    THEN calc_area
-    ELSE '0'
+    THEN CAST(calc_area AS text)
+    ELSE CAST(0 AS text)
     END AS area_ha,
 
     CASE -- Fields can not be empty when uploaded to the entity list of ODK. If so, ODK gives a 'no string' error
@@ -228,7 +138,7 @@ cur.execute(
 conn.commit()
 
 cur.execute('''ALTER TABLE getodk_entities_upload_table_registrations
-ADD COLUMN IF NOT EXISTS uploaded BOOLEAN;''')
+ADD COLUMN IF NOT EXISTS uploaded BOOLEAN DEFAULT False;''')
 
 conn.commit()
 
@@ -245,7 +155,6 @@ cur.execute('''INSERT INTO getodk_entities_upload_table_registrations (
     submission,
     polygon,
     ecosia_site_id,
-    monitor_check,
     area_ha,
     planting_date,
     landscape_element,
@@ -302,8 +211,6 @@ SELECT
 
     identifier_akvo AS ecosia_site_id,
 
-    '' AS monitor_check,
-
     CASE
         WHEN calc_area > 0 THEN calc_area
         ELSE '0'
@@ -354,7 +261,6 @@ WITH temporary_uploads AS (SELECT
     contract_number,
     polygon,
     ecosia_site_id,
-    monitor_check,
     CAST(area_ha AS TEXT) AS area_ha,
     tree_number,
     user_name_enumerator,
@@ -493,8 +399,8 @@ WHERE getodk_entities_upload_table_registrations.label = selection_uploads_regis
 
 conn.commit()
 
-cur.execute('''DROP TABLE selection_uploads_registrations;''')
+#cur.execute('''DROP TABLE selection_uploads_registrations;''')
 
-conn.commit()
+#conn.commit()
 
 cur.close()
