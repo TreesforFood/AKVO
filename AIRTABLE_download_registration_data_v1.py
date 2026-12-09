@@ -160,6 +160,8 @@ for x in result:
                 geom_2d = geom.flatten()  # Verwijdert de Z-waarde
                 geojson_data = mapping(geom_2d)
                 geojson = json.dumps(geojson_data)
+            else:
+                geojson_z = geojson_str
 
         except KeyError:
             geojson = None
