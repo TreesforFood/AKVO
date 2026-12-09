@@ -371,7 +371,7 @@ cur.execute('''DELETE FROM selection_uploads_registrations WHERE row_number > 1;
 conn.commit()
 
 
-cur.execute('''UPDATE selection_uploads_registrations
+cur.executemany('''UPDATE selection_uploads_registrations
 SET monitor_check = '1'
 WHERE ecosia_site_id =%s OR
 contract_number_match_airtable =%s;''', (tuple_identifiers, tuple_contracts))
