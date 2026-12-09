@@ -6,6 +6,7 @@ import pandas as pd
 import requests
 import psycopg2
 from sqlalchemy import create_engine
+from shapely.geometry import shape, mapping
 import requests
 import os
 
@@ -149,7 +150,16 @@ for x in result:
             lon_x = None
 
         try:
-            geojson = y['fields']['geojson']
+            geojson_z = y['fields']['geojson']
+            # make sure the geojson does not have z-values and remove them if they have:
+            geojson_str = geojson_z
+            geojson_data = json.loads(geojson_str)
+            geom = shape(geojson_data)
+            if geom.has_z:
+                geom_2d = geom.flatten()  # Verwijdert de Z-waarde
+                geojson_data = mapping(geom_2d)
+                geojson = json.dumps(geojson_data)
+
         except KeyError:
             geojson = None
 
