@@ -9,6 +9,7 @@ from sqlalchemy import create_engine
 from shapely.geometry import shape, mapping
 import requests
 import os
+import json
 
 # Retrieve environment variables
 base_url = "https://ecosia.getodk.cloud"
