@@ -370,22 +370,10 @@ cur.execute('''DELETE FROM selection_uploads_registrations WHERE row_number > 1;
 
 conn.commit()
 
-# Convert tuples to a format suitable for IN clause
-list_identifiers = list(tuple_identifiers)
-list_contracts = list(tuple_contracts)
-
-cur.execute('''UPDATE selection_uploads_registrations
-SET monitor_check = '1'
-WHERE ecosia_site_id = ANY(%s) OR
-contract_number_match_airtable = ANY(%s);''', (list_identifiers, list_contracts))
-
-conn.commit()
-
 cur.execute('''SELECT polygon, ecosia_site_id FROM selection_uploads_registrations
 WHERE polygon IS NOT NULL;''')
 
 conn.commit()
-
 
 rows = cur.fetchall()
 
@@ -418,12 +406,23 @@ for key in id:
 
 # Update the table with reverse coordinates
 for key,value in dict.items():
-    print(key,value)
+    #print(key,value)
     cur.execute('''UPDATE selection_uploads_registrations
     SET geometry = %s
     WHERE ecosia_site_id = %s''', (value,key))
     conn.commit()
 
+
+# Use contract numbers and identifiers to add monitor check value 1 to all sites that need to be monitored.
+list_identifiers = list(tuple_identifiers)
+list_contracts = list(tuple_contracts)
+
+cur.execute('''UPDATE selection_uploads_registrations
+SET monitor_check = '1'
+WHERE ecosia_site_id = ANY(%s) OR
+contract_number_match_airtable = ANY(%s);''', (list_identifiers, list_contracts))
+
+conn.commit()
 
 # Remove the WKT format ('POLYGON(( etc))')
 cur.execute('''UPDATE selection_uploads_registrations
