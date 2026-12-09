@@ -370,11 +370,14 @@ cur.execute('''DELETE FROM selection_uploads_registrations WHERE row_number > 1;
 
 conn.commit()
 
+# Convert tuples to a format suitable for IN clause
+identifiers_str = ','.join(map(str, tuple_identifiers))
+contracts_str = ','.join(map(str, tuple_contracts))
 
-cur.executemany('''UPDATE selection_uploads_registrations
+cur.execute('''UPDATE selection_uploads_registrations
 SET monitor_check = '1'
-WHERE ecosia_site_id =%s OR
-contract_number_match_airtable =%s;''', (tuple_identifiers, tuple_contracts))
+WHERE ecosia_site_id IN ({identifiers_str}) OR
+contract_number_match_airtable IN ({contracts_str});''')
 
 conn.commit()
 
