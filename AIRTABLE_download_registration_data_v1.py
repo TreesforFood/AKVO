@@ -157,7 +157,10 @@ for x in result:
             geojson_data = json.loads(geojson_str)
             geom = shape(geojson_data)
             if geom.has_z:
-                geom_2d = geom.flatten()  # Verwijdert de Z-waarde
+                # geom_2d = geom.flatten()  # Verwijdert de Z-waarde
+                # geojson_data = mapping(geom_2d)
+                # geojson = json.dumps(geojson_data)
+                geom_2d = transform(lambda x, y, z=None: (x, y), geom)
                 geojson_data = mapping(geom_2d)
                 geojson = json.dumps(geojson_data)
             else:
