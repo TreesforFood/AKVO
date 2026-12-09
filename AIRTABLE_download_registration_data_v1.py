@@ -154,7 +154,13 @@ for x in result:
             geojson_z = y['fields']['geojson']
             # make sure the geojson does not have z-values and remove them if they have:
             geojson_str = geojson_z
-            geojson_data = json.loads(geojson_str)
+            try:
+                geojson_data = json.loads(geojson_str)
+            except json.JSONDecodeError:
+                # If no valid geojson string, leave it
+                geojson = None
+                continue  # Go to next iteration
+
             geom = shape(geojson_data)
             if geom.has_z:
                 # geom_2d = geom.flatten()  # Verwijdert de Z-waarde
