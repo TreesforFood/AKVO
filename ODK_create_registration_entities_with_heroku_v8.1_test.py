@@ -1,8 +1,9 @@
 from shapely import wkt
 from shapely import wkb
-from shapely import transform
+from shapely.ops import transform
 from shapely.geometry import shape
 from shapely.geometry import Point
+from shapely.affinity import flip
 import psycopg2.extras
 from pyodk.client import Client
 import pandas as pd
@@ -388,7 +389,7 @@ def flip(x, y):
     return y, x
 
 
-dict = {}
+data_dict = {}
 lat_lon_coords = []
 
 # Create a dictionary and appending the polygons to this dictionary
@@ -403,13 +404,13 @@ for lon_lat_coords in geometries:
 for key in id:
     for value in lat_lon_coords:
         #print('v:', value)
-        dict[key] = value
+        data_dict[key] = value
         lat_lon_coords.remove(value)
         break
 
 
 # Update the table with reverse coordinates
-for key,value in dict.items():
+for key,value in data_dict.items():
     #print(key,value)
     cur.execute('''UPDATE selection_uploads_registrations
     SET geometry = %s
