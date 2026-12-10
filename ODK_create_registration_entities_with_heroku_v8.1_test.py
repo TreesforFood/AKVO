@@ -214,7 +214,9 @@ cur.execute(
 
     FROM akvo_tree_registration_areas_updated
     WHERE test = 'This is real, valid data'
-    OR test = '')
+    OR test = 'n/a'
+    OR test IS NULL
+    OR test = 'valid_data')
 
     SELECT * FROM temp_contract_overview;''')
 
@@ -331,7 +333,9 @@ NOT EXISTS (
         WHERE getodk_entities_upload_table_registrations.ecosia_site_id = akvo_tree_registration_areas_updated.identifier_akvo
     )
     AND (test = 'This is real, valid data'
-        OR test = '');''')
+        OR test = 'n/a'
+        OR test = 'valid_data'
+        OR test IS NULL);''')
 
 conn.commit()
 
@@ -472,7 +476,7 @@ cur.execute('''SELECT
     name_id_planting_site,
     geometry,
     CAST(contract_number_match_airtable AS TEXT) AS contract_number_match_airtable,
-    contract_number,
+    CAST(contract_number AS TEXT) AS contract_number,
     polygon,
     ecosia_site_id,
     monitor_check,
@@ -502,7 +506,7 @@ for row in rows_dict:
         if isinstance(row[i], str):
             entities[columns[i]] = row[i].strip()
     entities_list.append(entities.copy())
-    print('FREEK:', entities_list)
+    #print('FREEK:', entities_list)
 
 
 #Connect to ODK central server and use the merge command
