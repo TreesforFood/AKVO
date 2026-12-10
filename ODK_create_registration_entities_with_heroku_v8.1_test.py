@@ -3,7 +3,7 @@ from shapely import wkb
 from shapely.ops import transform
 from shapely.geometry import shape
 from shapely.geometry import Point
-from shapely.affinity import flip
+#from shapely.affinity import flip
 import psycopg2.extras
 from pyodk.client import Client
 import pandas as pd
