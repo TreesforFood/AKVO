@@ -423,6 +423,13 @@ print('list_identifiers:', list_identifiers)
 list_contracts = list(tuple_contracts)
 print('list_contracts:', list_contracts)
 
+# first set all monitorings checks to zero (reset)
+cur.execute('''UPDATE selection_uploads_registrations
+SET monitor_check = '0';''')
+
+conn.commit()
+
+# Set all sites that need to be monitored to 1
 cur.execute('''UPDATE selection_uploads_registrations
 SET monitor_check = '1'
 WHERE ecosia_site_id = ANY(%s) OR
@@ -468,24 +475,24 @@ conn.commit()
 # Select all rows and fetch them all
 cur.execute('''SELECT
 
-    row_number,
-    label,
-    country,
-    name_partner,
-    id_planting_site,
-    name_id_planting_site,
-    geometry,
+    row_number::text,
+    label::text,
+    country::text,
+    name_partner::text,
+    id_planting_site::text,
+    name_id_planting_site::text,
+    geometry::text,
     CAST(contract_number_match_airtable AS TEXT) AS contract_number_match_airtable,
     CAST(contract_number AS TEXT) AS contract_number,
-    polygon,
-    ecosia_site_id,
-    monitor_check,
+    polygon::text,
+    ecosia_site_id::text,
+    monitor_check::text,
     CAST(area_ha AS TEXT) AS area_ha,
-    tree_number,
-    user_name_enumerator,
-    site_registration_date,
-    planting_date,
-    landscape_element
+    tree_number::text,
+    user_name_enumerator::text,
+    site_registration_date::text,
+    planting_date::text,
+    landscape_element::text
 
     FROM selection_uploads_registrations;''')
 
@@ -517,8 +524,6 @@ client.open()
 print('client open')
 
 client.entities.merge(entities_list, entity_list_name='registration_trees', project_id=1, match_keys=None, add_new_properties=True, update_matched=True, delete_not_matched=False, source_label_key='label', source_keys=None,create_source=None, source_size=None)
-
-print('client processed')
 
 client.close()
 
