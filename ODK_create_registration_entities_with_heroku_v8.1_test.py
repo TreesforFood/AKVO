@@ -1,6 +1,6 @@
 from shapely import wkt
 from shapely import wkb
-from shapely.ops import transform
+from shapely import transform
 from shapely.geometry import shape
 from shapely.geometry import Point
 import psycopg2.extras
