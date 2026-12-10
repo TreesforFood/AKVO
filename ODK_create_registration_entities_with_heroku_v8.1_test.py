@@ -415,7 +415,9 @@ for key,value in dict.items():
 
 # Use contract numbers and identifiers to add monitor check value 1 to all sites that need to be monitored.
 list_identifiers = list(tuple_identifiers)
+print('list_identifiers:', list_identifiers)
 list_contracts = list(tuple_contracts)
+print('list_contracts:', list_contracts)
 
 cur.execute('''UPDATE selection_uploads_registrations
 SET monitor_check = '1'
