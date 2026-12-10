@@ -345,7 +345,7 @@ WITH temporary_uploads AS (SELECT
     id_planting_site,
     name_id_planting_site,
     geometry,
-    contract_number_match_airtable,
+    contract_number_match_airtable::text,
     contract_number,
     polygon,
     ecosia_site_id,
