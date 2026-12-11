@@ -559,7 +559,7 @@ except Exception as err:
 
 
 #Connect to ODK central server and use the merge command
-client = Client(config_path="/app/tmp/pyodk_config.ini", cache_path="/app/tmp/pyodk_cache.ini")
+client = Client(config_path="/tmp/pyodk_config.ini", cache_path="/tmp/pyodk_cache.ini")
 
 client.open()
 
