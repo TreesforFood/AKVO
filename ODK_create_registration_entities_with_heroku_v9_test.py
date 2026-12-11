@@ -390,7 +390,7 @@ WHERE polygon IS NOT NULL;''')
 
 conn.commit()
 
-rows = cur.fetchall()
+rows_convert = cur.fetchall()
 
 
 # Reverse the x and y coordinates
@@ -403,9 +403,9 @@ data_dict = {}
 lat_lon_coords = []
 
 # Create a dictionary and appending the polygons to this dictionary
-id = [row[1]for row in rows]
+id = [row[1]for row in rows_convert]
 
-geometries = [wkt.loads(row[0]) for row in rows]
+geometries = [wkt.loads(row[0]) for row in rows_convert]
 for lon_lat_coords in geometries:
     lat_lon_coords.append(transform(flip, lon_lat_coords).wkt)
 
