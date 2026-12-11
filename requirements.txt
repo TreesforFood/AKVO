@@ -5,7 +5,7 @@ geodaisy
 area
 cloudpickle
 geopy
-gdal == 3.9.0
+gdal == 3.13.3
 nasa_wildfires
 geopandas
 shapely
