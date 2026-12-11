@@ -20,14 +20,8 @@ import os
 base_url = "https://ecosia.getodk.cloud"
 username = os.environ["ODK_CENTRAL_USERNAME"]
 password = os.environ["ODK_CENTRAL_PASSWORD"]
+
 default_project_id = 1
-
-# Enable pyodk logging to see detailed error and request messages
-logging.basicConfig()
-pyodk_log = logging.getLogger("pyodk")
-pyodk_log.setLevel(logging.DEBUG)
-pyodk_log.propagate = True
-
 
 # Define the file content
 file_content = f"""[central]
@@ -36,6 +30,13 @@ username = "{username}"
 password = "{password}"
 default_project_id = {default_project_id}
 """
+
+# Enable pyodk logging to see detailed error and request messages
+# logging.basicConfig()
+# pyodk_log = logging.getLogger("pyodk")
+# pyodk_log.setLevel(logging.DEBUG)
+# pyodk_log.propagate = True
+
 
 # Define a writable path (/app/tmp is a writable directory on Heroku)
 file_path = "/app/tmp/pyodk_config.ini"
@@ -46,6 +47,7 @@ os.makedirs(os.path.dirname(file_path), exist_ok=True)
 # Write the configuration to the file
 with open(file_path, "w") as file:
     file.write(file_content)
+
 
 # Connect to the Postgresql database on Heroku
 conn = psycopg2.connect(os.environ["DATABASE_URL"], sslmode='require')
