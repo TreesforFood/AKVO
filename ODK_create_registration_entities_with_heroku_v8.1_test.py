@@ -367,7 +367,7 @@ WITH temporary_uploads AS (SELECT
 
     -- LIMIT must be done seperately from the 'uploaded = False' because else LIMIT dominates.
     SELECT * FROM temporary_uploads
-    LIMIT 500;''')
+    LIMIT 50;''')
 
 conn.commit()
 
@@ -436,6 +436,13 @@ for key,value in data_dict.items():
 # WHERE ecosia_site_id = ANY(%s) OR
 # contract_number_match_airtable = ANY(%s);''', (list_identifiers, list_contracts))
 #
+# conn.commit()
+
+
+# # Set instances to monitoring by giving them a '1' value. This is the filter for ODK Collect to monitor specific sites
+# cur.execute('''UPDATE getodk_entities_upload_table_registrations
+# SET monitor_check = '1'
+# WHERE ecosia_site_id IN %s OR ecosia_site_id IN %s;''', (tuple_contracts, tuple_identifiers))
 # conn.commit()
 
 # Remove the WKT format ('POLYGON(( etc))')
@@ -526,7 +533,7 @@ client.open()
 
 print('client open')
 
-client.entities.merge(entities_list, entity_list_name='registration_trees', project_id=1, match_keys='label', add_new_properties=True, update_matched=True, delete_not_matched=True, source_label_key='label', source_keys=None,create_source=None, source_size=None)
+client.entities.merge(entities_list, entity_list_name='registration_trees', project_id=1, match_keys=['label'], add_new_properties=True, update_matched=True, delete_not_matched=True, source_label_key='label', source_keys=None,create_source=None, source_size=None)
 
 client.close()
 
