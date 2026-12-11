@@ -3,22 +3,31 @@ from shapely import wkb
 from shapely.ops import transform
 from shapely.geometry import shape
 from shapely.geometry import Point
+#from shapely.affinity import flip
 import psycopg2.extras
 from pyodk.client import Client
+from pyodk.errors import PyODKError
+import logging
 import pandas as pd
 import requests
 import psycopg2
 from sqlalchemy import create_engine
 import requests
 import os
-import gc
-import csv
+
 
 # Retrieve environment variables
 base_url = "https://ecosia.getodk.cloud"
 username = os.environ["ODK_CENTRAL_USERNAME"]
 password = os.environ["ODK_CENTRAL_PASSWORD"]
 default_project_id = 1
+
+# Enable pyodk logging to see detailed error and request messages
+logging.basicConfig()
+pyodk_log = logging.getLogger("pyodk")
+pyodk_log.setLevel(logging.DEBUG)
+pyodk_log.propagate = True
+
 
 # Define the file content
 file_content = f"""[central]
@@ -42,94 +51,85 @@ with open(file_path, "w") as file:
 conn = psycopg2.connect(os.environ["DATABASE_URL"], sslmode='require')
 cur = conn.cursor()
 
-# # Drop the latests upload table
-# cur.execute('''DROP TABLE IF EXISTS getodk_entities_upload_table_registrations;''')
-# conn.commit()
-
 
 ###################################
 #Create empty contract list to collect all activated contracts for monitoring
 list_contracts = []
 list_identifiers = []
 
-# Connect to Airtable
-auth_token = os.environ["TOKEN_AIRTABLE"]
-headers = {"Authorization": f"Bearer {auth_token}"}
-url_contracts = os.environ["URL_AIRTABLE_CONTRACTS"]
-response = requests.get(url_contracts, headers=headers)
-data_contracts = response.json()
+# # Connect to Airtable
+# auth_token = os.environ["TOKEN_AIRTABLE"]
+# headers = {"Authorization": f"Bearer {auth_token}"}
+# url_contracts = os.environ["URL_AIRTABLE_CONTRACTS"]
+# response = requests.get(url_contracts, headers=headers)
+# data_contracts = response.json()
+#
+#
+# # Pagination function to parse through all Airtable pages (Each Airtable page has 100 rows).
+# global offset
+# offset = '0'
+# result = []
+# desired_users = {}
+#
+# while True :
+#     url = "https://api.airtable.com/v0/appkx2PPsqz3axWDy/Contracts"
+#
+#     try :
+#         response= requests.get(url +'?offset=' + offset, headers=headers)
+#         response_Table = response.json()
+#         records = list(response_Table['records'])
+#         result.append(records)
+#         #print(records[0]['fields']['Username'] , len(records))
+#
+#         try :
+#             offset = response_Table['offset']
+#
+#         except Exception as ex:
+#             break
+#
+#     except error as e:
+#         print('Error: ', e)
+#
+# count = 0
+#
+# # Get the results from the pagination function
+# for x in result:
+#     for y in x:
+#         #print(y)
+#         contracts = y['fields']['ID']
+#         contract_id = str(contracts)+'.00'
+#         #print(contracts)
+#         try:
+#             confirmation_monitoring = y['fields']['monitor?']
+#             #print(confirmation_monitoring)
+#             if confirmation_monitoring is True: # Returns true if activated. If not activated it loops into the python Except
+#                 try:
+#                     check_availability_identifiers_akvo = y['fields']['sites for monitor']
+#                 except KeyError:
+#                 # Only store contract numbers where no identifier is given. If an identifier is given, no contract number must be added to the list/tuple
+#                     list_contracts.append(contract_id)
+#                     #tuple_contracts_to_monitor = tuple(list_contracts)
+#                     #print("TEST 3 contracts: ", list_contracts)
+#                 else:
+#                     list_identifiers_specific_to_monitor = y['fields']['sites for monitor'].split(",")
+#                     count_identifiers = 0
+#                     for x in list_identifiers_specific_to_monitor:
+#                         list_identifiers.append(x)
+#
+#         except KeyError:
+#             continue
+#
+#
+# tuple_contracts = tuple(list_contracts)
+# list_identifiers_clean = []
+# for i in list_identifiers:
+#     j = ''.join(i.split())  # Removes ALL whitespace (spaces, tabs, newlines, etc.)
+#     list_identifiers_clean.append(j)
+#
+# tuple_identifiers = tuple(list_identifiers_clean)
 
 
-# Pagination function to parse through all Airtable pages (Each Airtable page has 100 rows).
-global offset
-offset = '0'
-result = []
-desired_users = {}
-
-while True :
-    url = "https://api.airtable.com/v0/appkx2PPsqz3axWDy/Contracts"
-
-    try :
-        response= requests.get(url +'?offset=' + offset, headers=headers)
-        response_Table = response.json()
-        records = list(response_Table['records'])
-        result.append(records)
-        #print(records[0]['fields']['Username'] , len(records))
-
-        try :
-            offset = response_Table['offset']
-
-        except Exception as ex:
-            break
-
-    except error as e:
-        print('Error: ', e)
-
-count = 0
-
-# Get the results from the pagination function
-for x in result:
-    for y in x:
-        #print(y)
-        contracts = y['fields']['ID']
-        contract_id = str(contracts)+'.00'
-        #print(contracts)
-        try:
-            confirmation_monitoring = y['fields']['monitor?']
-            #print(confirmation_monitoring)
-            if confirmation_monitoring is True: # Returns true if activated. If not activated it loops into the python Except
-                try:
-                    check_availability_identifiers_akvo = y['fields']['sites for monitor']
-                except KeyError:
-                # Only store contract numbers where no identifier is given. If an identifier is given, no contract number must be added to the list/tuple
-                    list_contracts.append(contract_id)
-                    #tuple_contracts_to_monitor = tuple(list_contracts)
-                    #print("TEST 3 contracts: ", list_contracts)
-                else:
-                    list_identifiers_specific_to_monitor = y['fields']['sites for monitor'].split(",")
-                    count_identifiers = 0
-                    for x in list_identifiers_specific_to_monitor:
-                        list_identifiers.append(x)
-
-        except KeyError:
-            continue
-
-
-tuple_contracts = tuple(list_contracts)
-list_identifiers_clean = []
-for i in list_identifiers:
-    j = ''.join(i.split())  # Removes ALL whitespace (spaces, tabs, newlines, etc.)
-    list_identifiers_clean.append(j)
-
-tuple_identifiers = tuple(list_identifiers_clean)
-
-print(tuple_identifiers)
-count_contracts = 0
-for contracts in tuple_contracts:
-    count_contracts += 1
-    print(count_contracts, contracts)
-
-###################################
+cur.execute('''DROP TABLE IF EXISTS selection_uploads_registrations;''')
 
 # 1. Create the table with the full dataset (no LIMIT)
 cur.execute(
@@ -170,9 +170,7 @@ cur.execute(
         SUBSTRING(contract_number::varchar(10) FROM 1 FOR POSITION('.' IN contract_number::varchar(10)) - 1)
         ELSE
         contract_number::varchar(10)
-    END,
-    '.00'
-    ) AS contract_number_match_airtable,
+    END,'.00') AS contract_number_match_airtable,
 
     contract_number::varchar(10),
 
@@ -198,8 +196,8 @@ cur.execute(
 
     CASE -- Fields can not be empty when uploaded to the entity list of ODK. If so, ODK gives a 'no string' error
     WHEN calc_area > 0
-    THEN calc_area
-    ELSE '0'
+    THEN CAST(calc_area AS text)
+    ELSE CAST(0 AS text)
     END AS area_ha,
 
     CASE -- Fields can not be empty when uploaded to the entity list of ODK. If so, ODK gives a 'no string' error
@@ -225,14 +223,16 @@ cur.execute(
 
     FROM akvo_tree_registration_areas_updated
     WHERE test = 'This is real, valid data'
-    OR test = '')
+    OR test = 'n/a'
+    OR test IS NULL
+    OR test = 'valid_data')
 
     SELECT * FROM temp_contract_overview;''')
 
 conn.commit()
 
 cur.execute('''ALTER TABLE getodk_entities_upload_table_registrations
-ADD COLUMN IF NOT EXISTS uploaded BOOLEAN;''')
+ADD COLUMN IF NOT EXISTS uploaded BOOLEAN DEFAULT False;''')
 
 conn.commit()
 
@@ -282,14 +282,12 @@ SELECT
     '' AS geometry,
 
     CONCAT(
-        CASE
-            WHEN POSITION('.' IN contract_number::varchar(10)) > 0 THEN
-                SUBSTRING(contract_number::varchar(10) FROM 1 FOR POSITION('.' IN contract_number::varchar(10)) - 1)
-            ELSE
-                contract_number::varchar(10)
-        END,
-        '.00'
-    ) AS contract_number_match_airtable,
+    CASE
+        WHEN POSITION('.' IN contract_number::varchar(10)) > 0 THEN
+        SUBSTRING(contract_number::varchar(10) FROM 1 FOR POSITION('.' IN contract_number::varchar(10)) - 1)
+        ELSE
+        contract_number::varchar(10)
+    END,'.00') AS contract_number_match_airtable,
 
     contract_number::varchar(10),
 
@@ -333,23 +331,25 @@ SELECT
         ELSE 'submitter unknown'
     END AS user_name_enumerator,
 
-    False as uploaded
+    False AS uploaded
 
 FROM
     akvo_tree_registration_areas_updated
 WHERE
-    test = 'This is real, valid data'
-    OR test = ''
-    AND NOT EXISTS (
+NOT EXISTS (
         SELECT 1
         FROM getodk_entities_upload_table_registrations
-        WHERE ecosia_site_id = akvo_tree_registration_areas_updated.identifier_akvo
-    );''')
+        WHERE getodk_entities_upload_table_registrations.ecosia_site_id = akvo_tree_registration_areas_updated.identifier_akvo
+    )
+    AND (test = 'This is real, valid data'
+        OR test = 'n/a'
+        OR test = 'valid_data'
+        OR test IS NULL);''')
 
 conn.commit()
 
 # Create a table for the selection of 40,000 rows to be uploaded in batches
-cur.execute('''CREATE TEMPORARY TABLE selection_uploads_registrations AS
+cur.execute('''CREATE TABLE selection_uploads_registrations AS
 WITH temporary_uploads AS (SELECT
     ROW_NUMBER()OVER(PARTITION BY label ORDER BY label) AS row_number, --Give duplicates a number higher than 1
     label,
@@ -358,23 +358,24 @@ WITH temporary_uploads AS (SELECT
     id_planting_site,
     name_id_planting_site,
     geometry,
-    contract_number,
+    CAST(contract_number_match_airtable AS TEXT) AS contract_number_match_airtable,
+    CAST(contract_number AS TEXT) AS contract_number,
     polygon,
     ecosia_site_id,
-    monitor_check,
+    '' AS monitor_check,
     CAST(area_ha AS TEXT) AS area_ha,
     tree_number,
     user_name_enumerator,
     submission AS site_registration_date,
     planting_date,
-    landscape_element,
-    uploaded
+    landscape_element
 
     FROM getodk_entities_upload_table_registrations
-    WHERE uploaded = False
-    LIMIT 40000)
+    WHERE uploaded = False)
 
-    SELECT * FROM temporary_uploads;''')
+    -- LIMIT must be done seperately from the 'uploaded = False' because else LIMIT dominates.
+    SELECT * FROM temporary_uploads
+    LIMIT 50;''')
 
 conn.commit()
 
@@ -382,227 +383,204 @@ cur.execute('''DELETE FROM selection_uploads_registrations WHERE row_number > 1;
 
 conn.commit()
 
+cur.execute('''SELECT polygon, ecosia_site_id FROM selection_uploads_registrations
+WHERE polygon IS NOT NULL;''')
+
+conn.commit()
+
+rows = cur.fetchall()
 
 
-# 3. Define the flip function
+# Reverse the x and y coordinates
 def flip(x, y):
     """Flips the x and y coordinate values"""
     return y, x
 
 
-# --- One-time DDL operations (run once, not in loop) ---
-cur.execute('''
-    ALTER TABLE selection_uploads_registrations
-    ALTER COLUMN row_number TYPE text USING row_number::text;
-''')
+data_dict = {}
+lat_lon_coords = []
+
+# Create a dictionary and appending the polygons to this dictionary
+id = [row[1]for row in rows]
+
+geometries = [wkt.loads(row[0]) for row in rows]
+for lon_lat_coords in geometries:
+    lat_lon_coords.append(transform(flip, lon_lat_coords).wkt)
+
+
+# Linking the polygons to their identifier
+for key in id:
+    for value in lat_lon_coords:
+        #print('v:', value)
+        data_dict[key] = value
+        lat_lon_coords.remove(value)
+        break
+
+
+# Update the table with reverse coordinates
+for key,value in data_dict.items():
+    #print(key,value)
+    cur.execute('''UPDATE selection_uploads_registrations
+    SET geometry = %s
+    WHERE ecosia_site_id = %s''', (value,key))
+    conn.commit()
+
+
+# # Use contract numbers and identifiers to add monitor check value 1 to all sites that need to be monitored.
+# list_identifiers = list(tuple_identifiers)
+# print('list_identifiers:', list_identifiers)
+# list_contracts = list(tuple_contracts)
+# print('list_contracts:', list_contracts)
+#
+# # first set all monitorings checks to zero (reset)
+# cur.execute('''UPDATE selection_uploads_registrations
+# SET monitor_check = '0';''')
+#
+# conn.commit()
+#
+# # Set all sites that need to be monitored to 1
+# cur.execute('''UPDATE selection_uploads_registrations
+# SET monitor_check = '1'
+# WHERE ecosia_site_id = ANY(%s) OR
+# contract_number_match_airtable = ANY(%s);''', (list_identifiers, list_contracts))
+#
+# conn.commit()
+
+
+# # Set instances to monitoring by giving them a '1' value. This is the filter for ODK Collect to monitor specific sites
+# cur.execute('''UPDATE getodk_entities_upload_table_registrations
+# SET monitor_check = '1'
+# WHERE ecosia_site_id IN %s OR ecosia_site_id IN %s;''', (tuple_contracts, tuple_identifiers))
+# conn.commit()
+
+# Remove the WKT format ('POLYGON(( etc))')
+cur.execute('''UPDATE selection_uploads_registrations
+SET geometry = REPLACE(RTRIM(LTRIM(geometry,'POLYGON (('),'))'),',',';')::varchar(50000)
+WHERE geometry LIKE 'POLYGON%';''')
 conn.commit()
 
-cur.execute('''
-    UPDATE selection_uploads_registrations
-    SET geometry = ''
-    WHERE geometry IS NULL OR geometry = '';
-''')
+# Remove the WKT format ('POINT(( etc))')
+cur.execute('''UPDATE selection_uploads_registrations
+SET geometry = REPLACE(RTRIM(LTRIM(geometry,'POINT (('),'))'),',',';')::varchar(50000)
+WHERE geometry LIKE 'POINT%';''')
 conn.commit()
 
+# We need to set the column RN to text type because this is the only data type alowed by ODK entities. However, before we can change to text we first need to define it as bigint
+cur.execute('''UPDATE selection_uploads_registrations
+SET row_number = row_number::bigint;''')
+conn.commit()
 
-#batch_size = 40000
+cur.execute('''ALTER TABLE selection_uploads_registrations ALTER COLUMN row_number TYPE text USING row_number::text;''')
 
+# Set the new_polygon column to string (text) where there is no polygon (NULL values)
+cur.execute('''UPDATE selection_uploads_registrations
+SET
+geometry = '',
+polygon = ''
+WHERE geometry IS NULL
+OR geometry = ''
+OR polygon IS NULL
+OR polygon = '';''')
+conn.commit()
 
-# Connect to the Postgresql database on Heroku
-conn = psycopg2.connect(os.environ["DATABASE_URL"], sslmode='require')
+# Set the RN column to string because that is the only type allowed by ODK entitities
+cur.execute('''UPDATE selection_uploads_registrations
+SET row_number = row_number::text;''')
+conn.commit()
 
-while True:
-    # Declare a unique NAME for the cursor to force PostgreSQL to make it a Server-Side Cursor
-    # This keeps row data on the database server rather than caching it all in your Python RAM
-        cur.execute('''
-            SELECT polygon, ecosia_site_id
-            FROM selection_uploads_registrations
-            WHERE polygon IS NOT NULL
-            AND name_partner IS NOT NULL
-            AND contract_number IS NOT NULL
-            AND ecosia_site_id IS NOT NULL
-            AND (monitor_check IS NULL OR monitor_check != '1');''')
+# Select all rows and fetch them all
+cur.execute('''SELECT
 
-        rows = cur.fetchall()
+    row_number::text,
+    label::text,
+    country::text,
+    name_partner::text,
+    id_planting_site::text,
+    name_id_planting_site::text,
+    geometry::text,
+    CAST(contract_number_match_airtable AS TEXT) AS contract_number_match_airtable,
+    CAST(contract_number AS TEXT) AS contract_number,
+    polygon::text,
+    ecosia_site_id::text,
+    monitor_check::text,
+    CAST(area_ha AS TEXT) AS area_ha,
+    tree_number::text,
+    user_name_enumerator::text,
+    site_registration_date::text,
+    planting_date::text,
+    landscape_element::text
 
-        id_list = []
-        lat_lon_coords = []
+    FROM selection_uploads_registrations;''')
 
-        for pol, ecosia_id in rows:
+conn.commit()
 
-            try:
-
-                if pol is None:
-                    raise ValueError(f"Polygon is None for ecosia_id={ecosia_id}")
-
-                geometries = wkt.loads(pol)
-
-                #for lon_lat in geometries:
-                lat_lon_coords.append((transform(flip, geometries).wkt, ecosia_id))
-                id_list.append(ecosia_id)
-
-                print('See length tuples: ', len(lat_lon_coords))
-
-
-            except ValueError as ve:
-                print(f"Null polygon skipped for ecosia_id={ecosia_id}: {ve}")
-                continue
-            except Exception as e:
-                print(f"Error transforming polygon for ecosia_id={ecosia_id}: {e}")
-                continue
-
-        # CURSOR 2: Standard unnamed cursor for bulk writing data IN
-        if lat_lon_coords:
-
-            with conn.cursor() as write_cur:
-            # --- Batch UPDATE using executemany ---
-                id_list = [item[1] for item in lat_lon_coords]
-                print('id_list: ', id_list)
-
-                write_cur.execute('''
-                    UPDATE selection_uploads_registrations
-                    SET geometry = %s
-                    WHERE ecosia_site_id = %s
-                ''', lat_lon_coords)
+rows_dict = cur.fetchall()
 
 
-                write_cur.execute('''
-                UPDATE selection_uploads_registrations
-                SET geometry = REPLACE(RTRIM(LTRIM(geometry,'POLYGON (('),'))'),',',';')::varchar(50000)
-                WHERE geometry LIKE 'POLYGON%%' AND ecosia_site_id = ANY(%s)''', (id_list,))
-
-                conn.commit()
-
-
-                write_cur.execute('''
-                UPDATE selection_uploads_registrations
-                SET geometry = REPLACE(RTRIM(LTRIM(geometry,'POINT (('),'))'),',',';')::varchar(50000)
-                WHERE geometry LIKE 'POINT%%' AND ecosia_site_id = ANY(%s)''', (id_list,))
-                #AND ecosia_site_id = ANY(%s)''', (tuple(id_list),))
-
-                conn.commit()
-
-            # Set instances to monitoring by giving them a '1' value. This is the filter for ODK Collect to monitor specific sites
-                write_cur.execute('''UPDATE selection_uploads_registrations
-                SET monitor_check = '1'
-                WHERE ecosia_site_id IN %s OR ecosia_site_id IN %s;''', (tuple_contracts, tuple_identifiers))
-
-                conn.commit()
-
-                #id_list = [item[1] for item in lat_lon_coords]
-
-                placeholders = ','.join(['%s'] * len(id_list))
-                query = '''SELECT * FROM selection_uploads_registrations
-                WHERE ecosia_site_id IN ({})'''.format(placeholders)
-
-                write_cur.execute(query, id_list)
-
-                conn.commit()
-
-                # # Fetch the results
-                # rows = cur.fetchall()
-
-                # # Define the CSV file path
-                # csv_file_path = '/Users/edmond/Downloads/output_results.csv'
-                #
-                # # Write the results to a CSV file
-                # with open(csv_file_path, mode='w', newline='', encoding='utf-8') as file:
-                #     writer = csv.writer(file)
-                #
-                #     # Write the header (column names)
-                #     writer.writerow([desc[0] for desc in write_cur.description])
-                #
-                #     # Write the data rows
-                #     writer.writerows(rows)
-                #
-                # print(f"Results written to {csv_file_path}")
+# Convert the postgres data into a dictionary and place these dictionaries into a list
+columns = []
+entities_list = []
+entities = {}
+for column in cur.description:
+    columns.append(column[0].lower())
+for row in rows_dict:
+    for i in range(len(row)):
+        entities[columns[i]] = row[i]
+        if isinstance(row[i], str):
+            entities[columns[i]] = row[i].strip()
+    entities_list.append(entities.copy())
+    print('ENTITY LIST:', entities_list)
 
 
-
-                rows_dict = write_cur.fetchall()
-
-
-                # Convert the postgres data into a dictionary and place these dictionaries into a list
-
-                columns = []
-                entities_list = []
-                #entities = {}
-
-                for column in write_cur.description:
-                    print('Column: ', column)
-                    columns.append(column[0].lower())
-                for row in rows_dict:
-                    entities = {}
-                    for i in range(len(row)):
-                        entities[columns[i]] = row[i]
-                        count += 1
-                        print("COUNT: ", count)
-                        if isinstance(row[i], str):
-                            entities[columns[i]] = row[i].strip()
-                    entities_list.append(entities.copy())
-                    for print_id in entities_list:
-                        print('ENTITY LIST:', print_id[0])
-
-
-                # --- Merge into ODK Central ---
-
-                client = None
-
-                try:
-                    client = Client(
-                        config_path="/app/tmp/pyodk_config.ini",
-                        cache_path="/app/tmp/pyodk_cache.ini"
-                    )
-
-                    client.open()
-
-                    client.entities.merge(entities_list, entity_list_name='registration_trees', project_id=1, match_keys=['ecosia_site_id'], add_new_properties=True, update_matched=True, delete_not_matched=False, source_label_key='label', source_keys=None,create_source=None, source_size=None)
-
-                    client.close()
-
-                    print(f"Last batch of ({batch_size}) instances at offset {offset} processed.")
-
-                    entities_list = []
-
-                except Exception as e:
-                    print(f"ODK merge failed for batch at offset {offset}: {e}")
-                    # Optionally: implement retry logic here
+try:
+    with Client(
+        config_path="/app/tmp/pyodk_config.ini",
+        cache_path="/app/tmp/pyodk_cache.ini",
+    ) as client:
+        print("client open")
+        client.entities.merge(
+            entities_list,
+            entity_list_name="registration_trees",
+            project_id=1,
+            match_keys=["label"],
+            add_new_properties=True,
+            update_matched=True,
+            delete_not_matched=True,
+            source_label_key="label",
+            source_keys=None,
+            create_source=None,
+            source_size=None,
+        )
+except PyODKError as err:
+    print(f"PyODK error occurred: {err}")
+except Exception as err:
+    print(f"Unexpected error occurred: {err}")
 
 
-                finally:
-                    if client is not None:
-                        client.close()  # <-- Always close if it was created
+#Connect to ODK central server and use the merge command
+client = Client(config_path="/app/tmp/pyodk_config.ini", cache_path="/app/tmp/pyodk_cache.ini")
 
+client.open()
 
-                    # --- CRITICAL: Free all memory before next iteration ---
-                entities_list.clear()
-                #rows_dict.clear() if isinstance(rows_dict, list) else None
-                rows_dict = []
-                id_list.clear()
-                lat_lon_coords.clear()
-                #del entities_list, rows_dict, lat_lon_coords, id_list
+print('client open')
 
-                # 2. Force Python to immediately release this memory back to the OS
-                gc.collect()
+client.entities.merge(entities_list, entity_list_name='registration_trees', project_id=1, match_keys=None, add_new_properties=True, update_matched=True, delete_not_matched=True, source_label_key='label', source_keys=None,create_source=None, source_size=None)
 
-                #offset += batch_size
-                #print('Next offset: ', offset)
+client.close()
 
-                cur.close()
-                #conn.close()
-
+print('client closed')
 
 cur.execute('''UPDATE getodk_entities_upload_table_registrations
 SET uploaded = TRUE
 FROM selection_uploads_registrations
-WHERE selection_uploads_registrations.label = getodk_entities_upload_table_registrations.label;''')
+WHERE getodk_entities_upload_table_registrations.label = selection_uploads_registrations.label;''')
 
 conn.commit()
 
-cur.execute('''DROP TABLE selection_uploads_registrations;''')
+print('update database')
 
-conn.commit()
+#cur.execute('''DROP TABLE selection_uploads_registrations;''')
 
-# Close connection ONLY when the while loop breaks or crashes entirely
-conn.close()
-print("Database connection successfully closed.")
+#conn.commit()
+
+cur.close()
