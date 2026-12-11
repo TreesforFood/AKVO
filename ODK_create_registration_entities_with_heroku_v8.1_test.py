@@ -39,7 +39,7 @@ default_project_id = {default_project_id}
 """
 
 # Define a writable path (/app/tmp is a writable directory on Heroku)
-file_path = "/app/tmp/pyodk_config.ini"
+file_path = "/tmp/pyodk_config.ini"
 
 # Create the directory if it doesn't exist
 os.makedirs(os.path.dirname(file_path), exist_ok=True)
