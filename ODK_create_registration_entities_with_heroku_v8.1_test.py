@@ -39,7 +39,7 @@ default_project_id = {default_project_id}
 """
 
 # Define a writable path (/app/tmp is a writable directory on Heroku)
-file_path = "/tmp/pyodk_config.ini"
+file_path = "/app/tmp/pyodk_config.ini"
 
 # Create the directory if it doesn't exist
 os.makedirs(os.path.dirname(file_path), exist_ok=True)
@@ -559,7 +559,7 @@ except Exception as err:
 
 
 #Connect to ODK central server and use the merge command
-client = Client(config_path="/tmp/pyodk_config.ini", cache_path="/tmp/pyodk_cache.ini")
+client = Client(config_path="/app/tmp/pyodk_config.ini", cache_path="/app/tmp/pyodk_cache.ini")
 
 client.open()
 
