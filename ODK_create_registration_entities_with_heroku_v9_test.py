@@ -490,30 +490,35 @@ cur.execute('''UPDATE selection_uploads_registrations
 SET row_number = row_number::text;''')
 conn.commit()
 
+# # Select all rows and fetch them all
+# cur.execute('''SELECT
+#
+#     row_number::text,
+#     label::text,
+#     country::text,
+#     name_partner::text,
+#     id_planting_site::text,
+#     name_id_planting_site::text,
+#     geometry::text,
+#     CAST(contract_number_match_airtable AS TEXT) AS contract_number_match_airtable,
+#     CAST(contract_number AS TEXT) AS contract_number,
+#     polygon::text,
+#     ecosia_site_id::text,
+#     monitor_check::text,
+#     CAST(area_ha AS TEXT) AS area_ha,
+#     tree_number::text,
+#     user_name_enumerator::text,
+#     site_registration_date::text,
+#     planting_date::text,
+#     landscape_element::text
+#
+#     FROM selection_uploads_registrations;''')
+#
+# conn.commit()
+
+
 # Select all rows and fetch them all
-cur.execute('''SELECT
-
-    row_number::text,
-    label::text,
-    country::text,
-    name_partner::text,
-    id_planting_site::text,
-    name_id_planting_site::text,
-    geometry::text,
-    CAST(contract_number_match_airtable AS TEXT) AS contract_number_match_airtable,
-    CAST(contract_number AS TEXT) AS contract_number,
-    polygon::text,
-    ecosia_site_id::text,
-    monitor_check::text,
-    CAST(area_ha AS TEXT) AS area_ha,
-    tree_number::text,
-    user_name_enumerator::text,
-    site_registration_date::text,
-    planting_date::text,
-    landscape_element::text
-
-    FROM selection_uploads_registrations;''')
-
+cur.execute('''SELECT * FROM selection_uploads_registrations;''')
 conn.commit()
 
 rows_dict = cur.fetchall()
@@ -531,7 +536,7 @@ for row in rows_dict:
         if isinstance(row[i], str):
             entities[columns[i]] = row[i].strip()
     entities_list.append(entities.copy())
-    print('ENTITY LIST:', entities_list)
+    print('FREEK:', entities_list)
 
 
 # try:
