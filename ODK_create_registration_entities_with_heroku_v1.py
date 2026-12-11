@@ -175,7 +175,7 @@ polygon,
 '' AS geometry
 
 FROM temp_contract_overview
-LIMIT 2000;''')
+LIMIT 100;''')
 
 conn.commit()
 
