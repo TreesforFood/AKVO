@@ -6,6 +6,8 @@ from shapely.geometry import Point
 #from shapely.affinity import flip
 import psycopg2.extras
 from pyodk.client import Client
+from pyodk.errors import PyODKError
+import logging
 import pandas as pd
 import requests
 import psycopg2
@@ -20,6 +22,13 @@ base_url = "https://ecosia.getodk.cloud"
 username = os.environ["ODK_CENTRAL_USERNAME"]
 password = os.environ["ODK_CENTRAL_PASSWORD"]
 default_project_id = 1
+
+# Enable pyodk logging to see detailed error and request messages
+logging.basicConfig()
+pyodk_log = logging.getLogger("pyodk")
+pyodk_log.setLevel(logging.DEBUG)
+pyodk_log.propagate = True
+
 
 # Define the file content
 file_content = f"""[central]
@@ -524,7 +533,30 @@ for row in rows_dict:
     print('ENTITY LIST:', entities_list)
 
 
-client = None
+try:
+    with Client(
+        config_path="/app/tmp/pyodk_config.ini",
+        cache_path="/app/tmp/pyodk_cache.ini",
+    ) as client:
+        print("client open")
+        client.entities.merge(
+            entities_list,
+            entity_list_name="registration_trees",
+            project_id=1,
+            match_keys=["label"],
+            add_new_properties=True,
+            update_matched=True,
+            delete_not_matched=True,
+            source_label_key="label",
+            source_keys=None,
+            create_source=None,
+            source_size=None,
+        )
+except PyODKError as err:
+    print(f"PyODK error occurred: {err}")
+except Exception as err:
+    print(f"Unexpected error occurred: {err}")
+
 
 #Connect to ODK central server and use the merge command
 client = Client(config_path="/app/tmp/pyodk_config.ini", cache_path="/app/tmp/pyodk_cache.ini")
