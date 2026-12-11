@@ -483,24 +483,24 @@ conn.commit()
 # Select all rows and fetch them all
 cur.execute('''SELECT
 
-    row_number::text,
+    --row_number::text,
     label::text,
-    country::text,
-    name_partner::text,
-    id_planting_site::text,
-    name_id_planting_site::text,
+    --country::text,
+    --name_partner::text,
+    --id_planting_site::text,
+    --name_id_planting_site::text,
     geometry::text,
     CAST(contract_number_match_airtable AS TEXT) AS contract_number_match_airtable,
-    CAST(contract_number AS TEXT) AS contract_number,
-    polygon::text,
-    ecosia_site_id::text,
-    monitor_check::text,
-    CAST(area_ha AS TEXT) AS area_ha,
-    tree_number::text,
-    user_name_enumerator::text,
-    site_registration_date::text,
-    planting_date::text,
-    landscape_element::text
+    CAST(contract_number AS TEXT) AS contract_number
+    --polygon::text,
+    --ecosia_site_id::text,
+    --monitor_check::text,
+    --CAST(area_ha AS TEXT) AS area_ha,
+    --tree_number::text,
+    --user_name_enumerator::text,
+    --site_registration_date::text,
+    --planting_date::text,
+    --landscape_element::text
 
     FROM selection_uploads_registrations;''')
 
