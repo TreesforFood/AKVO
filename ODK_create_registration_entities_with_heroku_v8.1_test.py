@@ -514,8 +514,10 @@ for row in rows_dict:
         if isinstance(row[i], str):
             entities[columns[i]] = row[i].strip()
     entities_list.append(entities.copy())
+    print('ENTITY LIST:', entities_list)
 
 
+client = None
 
 #Connect to ODK central server and use the merge command
 client = Client(config_path="/app/tmp/pyodk_config.ini", cache_path="/app/tmp/pyodk_cache.ini")
