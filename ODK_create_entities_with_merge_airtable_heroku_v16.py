@@ -13,6 +13,7 @@ import os
 base_url = "https://ecosia.getodk.cloud"
 username = os.environ["ODK_CENTRAL_USERNAME"]
 password = os.environ["ODK_CENTRAL_PASSWORD"]
+
 default_project_id = 1
 
 # Define the file content
@@ -418,8 +419,8 @@ lat_lon_coords = []
 
 # Create a dictionary and appending the polygons to this dictionary
 id = [row[1]for row in rows]
-
 geometries = [wkt.loads(row[0]) for row in rows]
+
 for lon_lat_coords in geometries:
     lat_lon_coords.append(transform(flip, lon_lat_coords).wkt)
 
@@ -427,7 +428,6 @@ for lon_lat_coords in geometries:
 # Linking the polygons to their identifier
 for key in id:
     for value in lat_lon_coords:
-        #print('v:', value)
         dict[key] = value
         lat_lon_coords.remove(value)
         break
@@ -503,9 +503,13 @@ client = Client(config_path="/app/tmp/pyodk_config.ini", cache_path="/app/tmp/py
 
 client.open()
 
+print('client open')
+
 client.entities.merge(entities_list, entity_list_name='monitoring_trees', project_id=1, match_keys=None, add_new_properties=True, update_matched=True, delete_not_matched=False, source_label_key='label', source_keys=None,create_source=None, source_size=None)
 
 client.close()
+
+print('client closed')
 
 cur.execute('''UPDATE getodk_entities_upload_table
 SET uploaded = TRUE
