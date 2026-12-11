@@ -500,7 +500,7 @@ cur.execute('''SELECT
     name_id_planting_site::text,
     geometry::text,
     CAST(contract_number_match_airtable AS TEXT) AS contract_number_match_airtable,
-    CAST(contract_number AS TEXT) AS contract_number
+    CAST(contract_number AS TEXT) AS contract_number,
     polygon::text,
     ecosia_site_id::text,
     monitor_check::text,
