@@ -225,7 +225,8 @@ cur.execute(
     WHERE test = 'This is real, valid data'
     OR test = 'n/a'
     OR test IS NULL
-    OR test = 'valid_data')
+    OR test = 'valid_data'
+    OR contract_number IS NOT NULL)
 
     SELECT * FROM temp_contract_overview;''')
 
