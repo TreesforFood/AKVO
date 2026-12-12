@@ -345,7 +345,8 @@ NOT EXISTS (
     AND (test = 'This is real, valid data'
         OR test = 'n/a'
         OR test = 'valid_data'
-        OR test IS NULL);''')
+        OR test IS NULL
+        OR contract_number IS NOT NULL);''')
 
 conn.commit()
 
