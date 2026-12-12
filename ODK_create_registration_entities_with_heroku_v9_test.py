@@ -53,9 +53,7 @@ with open(file_path, "w") as file:
 conn = psycopg2.connect(os.environ["DATABASE_URL"], sslmode='require')
 cur = conn.cursor()
 
-
-##################################
-Create empty contract list to collect all activated contracts for monitoring
+#Create empty contract list to collect all activated contracts for monitoring
 list_contracts = []
 list_identifiers = []
 
@@ -239,7 +237,7 @@ ADD COLUMN IF NOT EXISTS uploaded BOOLEAN DEFAULT False;''')
 conn.commit()
 
 
-# IF the table already exists, we need to do an insert. The table needs to be maintainded because we need to know which sites were already uploaded and which not.
+# If the table already exists, we need to do an insert. The table needs to be maintainded because we need to know which sites were already uploaded and which not.
 cur.execute('''INSERT INTO getodk_entities_upload_table_registrations (
     label,
     country,
