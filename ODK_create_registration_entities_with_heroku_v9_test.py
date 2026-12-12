@@ -377,6 +377,7 @@ WITH temporary_uploads AS (SELECT
 
     -- LIMIT must be done seperately from the 'uploaded = False' because else LIMIT dominates.
     SELECT * FROM temporary_uploads
+    WHERE contract_number IS NOT NULL
     LIMIT 1000;''')
 
 conn.commit()
