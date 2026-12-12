@@ -222,11 +222,11 @@ cur.execute(
     END AS user_name_enumerator
 
     FROM akvo_tree_registration_areas_updated
-    WHERE test = 'This is real, valid data'
+    WHERE (test = 'This is real, valid data'
     OR test = 'n/a'
     OR test IS NULL
-    OR test = 'valid_data'
-    OR contract_number IS NOT NULL)
+    OR test = 'valid_data')
+    AND contract_number IS NOT NULL)
 
     SELECT * FROM temp_contract_overview;''')
 
@@ -345,8 +345,8 @@ NOT EXISTS (
     AND (test = 'This is real, valid data'
         OR test = 'n/a'
         OR test = 'valid_data'
-        OR test IS NULL
-        OR contract_number IS NOT NULL);''')
+        OR test IS NULL)
+    AND contract_number IS NOT NULL;''')
 
 conn.commit()
 
