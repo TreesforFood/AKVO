@@ -1,6 +1,6 @@
 import os
-#import redis
-from redis
+import redis
+#from redis
 #from rq import Worker, Queue, Connection
 from rq import Worker, Queue, Connection
 
