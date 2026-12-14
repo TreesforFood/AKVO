@@ -27,9 +27,9 @@ redis_url = os.environ.get("REDIS_URL")
 if not redis_url:
     raise RuntimeError("REDIS_URL is not configured")
 
+
 conn = redis.from_url(
     redis_url,
-    ssl_cert_reqs=None,
     socket_connect_timeout=10,
     socket_timeout=30,
     health_check_interval=30,
