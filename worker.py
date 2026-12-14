@@ -2,7 +2,7 @@ import os
 #import redis
 from redis import Redis
 #from rq import Worker, Queue, Connection
-from rq import Worker, Queue
+from rq import Worker, Queue, Connection
 
 # listen = ['high', 'default', 'low']
 #
@@ -29,7 +29,7 @@ redis_conn = Redis.from_url(redis_url)
 listen = ['default']
 
 # Start the worker
-worker = Worker(map(Queue, listen), connection=redis_conn)
-
 if __name__ == "__main__":
-    worker.work()
+    with Connection(redis_conn):
+        worker = Worker(list(map(Queue, listen)))
+        worker.work()
