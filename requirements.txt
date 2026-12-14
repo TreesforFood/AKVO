@@ -13,10 +13,10 @@ matplotlib
 numpy
 psycopg2
 sqlalchemy
-rq==1.13.0
 pyodk
 segno @ git+https://github.com/heuer/segno.git
 typing
 boto3==1.35.72
 chloris_app_sdk
-redis>=4.0.0
+redis==5.2.1
+rq==1.16.2

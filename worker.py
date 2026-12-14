@@ -18,15 +18,14 @@
 
 import os
 import redis
-from rq import Worker, Queue
+from rq import Worker, Queue, Connection
 
 listen = ['high', 'default', 'low']
 
-redis_url = os.environ.get("REDIS_URL")
+redis_url = os.environ.get('REDIS_URL')
 
 if not redis_url:
-    raise RuntimeError("REDIS_URL is not configured")
-
+    raise RuntimeError("REDIS_URL is missing")
 
 conn = redis.from_url(
     redis_url,
@@ -35,11 +34,7 @@ conn = redis.from_url(
     health_check_interval=30,
 )
 
-if __name__ == "__main__":
-    queues = [
-        Queue(name, connection=conn)
-        for name in listen
-    ]
-
-    worker = Worker(queues, connection=conn)
-    worker.work()
+if __name__ == '__main__':
+    with Connection(conn):
+        worker = Worker(map(Queue, listen))
+        worker.work()
