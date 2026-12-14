@@ -1,7 +1,8 @@
 import os
-import redis
+#import redis
+from redis import Redis
+#from rq import Worker, Queue, Connection
 from rq import Worker, Queue
-#Connection
 
 # listen = ['high', 'default', 'low']
 #
