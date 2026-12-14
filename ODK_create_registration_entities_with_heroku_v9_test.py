@@ -588,7 +588,6 @@ conn.commit()
 print('update database')
 
 #cur.execute('''DROP TABLE selection_uploads_registrations;''')
-
-#conn.commit()
-
 cur.close()
+
+conn.close()
