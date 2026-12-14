@@ -22,14 +22,24 @@ from rq import Worker, Queue
 
 listen = ['high', 'default', 'low']
 
-redis_url = os.environ.get('REDIS_URL')
+redis_url = os.environ.get("REDIS_URL")
 
 if not redis_url:
-    raise RuntimeError("REDIS_URL environment variable is missing")
+    raise RuntimeError("REDIS_URL is not configured")
 
-conn = redis.from_url(redis_url)
+conn = redis.from_url(
+    redis_url,
+    ssl_cert_reqs=None,
+    socket_connect_timeout=10,
+    socket_timeout=30,
+    health_check_interval=30,
+)
 
-if __name__ == '__main__':
-    queues = [Queue(name, connection=conn) for name in listen]
+if __name__ == "__main__":
+    queues = [
+        Queue(name, connection=conn)
+        for name in listen
+    ]
+
     worker = Worker(queues, connection=conn)
     worker.work()
