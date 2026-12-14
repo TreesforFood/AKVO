@@ -16,8 +16,17 @@ from rq import Worker, Queue
 #         worker.work()
 
 
+# Fetch Redis URL from environment variables
 redis_url = os.getenv("REDIS_URL", "redis://localhost:6379")
+
+# Connect to Redis
 redis_conn = Redis.from_url(redis_url)
 
+# Define queues to listen to
 listen = ['default']
+
+# Start the worker
 worker = Worker(map(Queue, listen), connection=redis_conn)
+
+if __name__ == "__main__":
+    worker.work()
