@@ -557,21 +557,11 @@ memory_usage("Before Client open")
 #Connect to ODK central server and use the merge command
 client = Client(config_path="/app/tmp/pyodk_config.ini", cache_path="/app/tmp/pyodk_cache.ini")
 
-memory_usage("BEFORE CLIENT OPEN")
-
-client.open()
-
-memory_usage("AFTER CLIENT OPEN")
-
-print("ODK CLIENT OPENED")
-
-memory_usage("BEFORE MERGE")
-
-client.entities.merge(entities_list, entity_list_name='registration_trees', project_id=1, match_keys=None, add_new_properties=True, update_matched=True, delete_not_matched=False, source_label_key='label', source_keys=None,create_source=None, source_size=None)
-
 print("PYODK MERGE IMPLEMENTATION:")
 
 print(inspect.getsource(type(client.entities).merge))
+
+client.entities.merge(entities_list, entity_list_name='registration_trees', project_id=1, match_keys=None, add_new_properties=True, update_matched=True, delete_not_matched=False, source_label_key='label', source_keys=None,create_source=None, source_size=None)
 
 client.close()
 
