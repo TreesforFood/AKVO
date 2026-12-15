@@ -14,7 +14,17 @@ import psycopg2
 from sqlalchemy import create_engine
 import requests
 import os
+import psutil
 
+
+# Set up memory monitoring
+process = psutil.Process(os.getpid())
+
+def memory_usage(step):
+    mem = process.memory_info().rss / 1024 / 1024
+    print(f"MEMORY CHECK - {step}: {mem:.2f} MB")
+
+memory_usage("START")
 
 # Retrieve environment variables
 base_url = "https://ecosia.getodk.cloud"
@@ -57,6 +67,7 @@ url_contracts = os.environ["URL_AIRTABLE_CONTRACTS"]
 response = requests.get(url_contracts, headers=headers)
 data_contracts = response.json()
 
+memory_usage("Before Airtable")
 
 # Pagination function to parse through all Airtable pages (Each Airtable page has 100 rows).
 global offset
@@ -112,6 +123,7 @@ for x in result:
         except KeyError:
             continue
 
+memory_usage("After Airtable")
 
 tuple_contracts = tuple(list_contracts)
 list_identifiers_clean = []
@@ -121,6 +133,7 @@ for i in list_identifiers:
 
 tuple_identifiers = tuple(list_identifiers_clean)
 
+memory_usage("Creating table")
 
 cur.execute('''DROP TABLE IF EXISTS selection_uploads_registrations;''')
 
@@ -225,11 +238,14 @@ cur.execute(
 
 conn.commit()
 
+memory_usage("After creating table")
+
 cur.execute('''ALTER TABLE getodk_entities_upload_table_registrations
 ADD COLUMN IF NOT EXISTS uploaded BOOLEAN DEFAULT False;''')
 
 conn.commit()
 
+memory_usage("Before Insert")
 
 # If the table already exists, we need to do an insert. The table needs to be maintainded because we need to know which sites were already uploaded and which not.
 cur.execute('''INSERT INTO getodk_entities_upload_table_registrations (
@@ -343,7 +359,9 @@ NOT EXISTS (
 
 conn.commit()
 
-print('selectie van 100')
+memory_usage("After Insert")
+
+memory_usage("Before creating selection_uploads_registrations")
 
 # Create a table for the selection of 40,000 rows to be uploaded in batches
 cur.execute('''CREATE TABLE selection_uploads_registrations AS
@@ -377,17 +395,24 @@ WITH temporary_uploads AS (SELECT
 
 conn.commit()
 
+memory_usage("After creating selection_uploads_registrations")
+
 cur.execute('''DELETE FROM selection_uploads_registrations WHERE row_number > 1;''')
 
 conn.commit()
+
+memory_usage("After row number delte")
 
 cur.execute('''SELECT polygon, ecosia_site_id FROM selection_uploads_registrations
 WHERE polygon IS NOT NULL;''')
 
 conn.commit()
 
+memory_usage("Before fetchall")
+
 rows_convert = cur.fetchall()
 
+memory_usage("After fetchall")
 
 # Reverse the x and y coordinates
 def flip(x, y):
@@ -430,11 +455,15 @@ print('list_identifiers:', list_identifiers)
 list_contracts = list(tuple_contracts)
 print('list_contracts:', list_contracts)
 
+memory_usage("Before update monitoring check to 0")
+
 # first set all monitorings checks to zero (reset)
 cur.execute('''UPDATE selection_uploads_registrations
 SET monitor_check = '0';''')
 
 conn.commit()
+
+memory_usage("Before update monitoring check to 1")
 
 # Set all sites that need to be monitored to 1
 cur.execute('''UPDATE selection_uploads_registrations
@@ -444,18 +473,23 @@ contract_number_match_airtable = ANY(%s);''', (list_identifiers, list_contracts)
 
 conn.commit()
 
+memory_usage("Before update monitoring check to 0")
 
-# Set instances to monitoring by giving them a '1' value. This is the filter for ODK Collect to monitor specific sites
-cur.execute('''UPDATE selection_uploads_registrations
-SET monitor_check = '1'
-WHERE ecosia_site_id IN %s OR ecosia_site_id IN %s;''', (tuple_contracts, tuple_identifiers))
-conn.commit()
+# # Set instances to monitoring by giving them a '1' value. This is the filter for ODK Collect to monitor specific sites
+# cur.execute('''UPDATE selection_uploads_registrations
+# SET monitor_check = '1'
+# WHERE ecosia_site_id IN %s OR ecosia_site_id IN %s;''', (tuple_contracts, tuple_identifiers))
+# conn.commit()
+
+memory_usage("Before replace string")
 
 # Remove the WKT format ('POLYGON(( etc))')
 cur.execute('''UPDATE selection_uploads_registrations
 SET geometry = REPLACE(RTRIM(LTRIM(geometry,'POLYGON (('),'))'),',',';')::varchar(50000)
 WHERE geometry LIKE 'POLYGON%';''')
 conn.commit()
+
+memory_usage("Before replace string")
 
 # Remove the WKT format ('POINT(( etc))')
 cur.execute('''UPDATE selection_uploads_registrations
@@ -490,8 +524,11 @@ conn.commit()
 cur.execute('''SELECT * FROM selection_uploads_registrations;''')
 conn.commit()
 
+memory_usage("Before fetch all")
+
 rows_dict = cur.fetchall()
 
+memory_usage("After fetch all")
 
 # Convert the postgres data into a dictionary and place these dictionaries into a list
 columns = []
@@ -507,7 +544,7 @@ for row in rows_dict:
     entities_list.append(entities.copy())
     #print('FREEK:', entities_list)
 
-
+memory_usage("Before Client open")
 
 #Connect to ODK central server and use the merge command
 client = Client(config_path="/app/tmp/pyodk_config.ini", cache_path="/app/tmp/pyodk_cache.ini")
@@ -520,7 +557,7 @@ client.entities.merge(entities_list, entity_list_name='registration_trees', proj
 
 client.close()
 
-print('client closed')
+memory_usage("After client open")
 
 cur.execute('''UPDATE getodk_entities_upload_table_registrations
 SET uploaded = TRUE
