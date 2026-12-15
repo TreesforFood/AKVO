@@ -15,6 +15,11 @@ from sqlalchemy import create_engine
 import requests
 import os
 import psutil
+import inspect
+
+print("PYODK VERSION:", client.__class__.__module__)
+
+print(inspect.getsource(client.entities.merge))
 
 
 # Set up memory monitoring
