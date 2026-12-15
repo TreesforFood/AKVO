@@ -350,6 +350,8 @@ NOT EXISTS (
 
 conn.commit()
 
+print('selectie van 100')
+
 # Create a table for the selection of 40,000 rows to be uploaded in batches
 cur.execute('''CREATE TABLE selection_uploads_registrations AS
 WITH temporary_uploads AS (SELECT
@@ -378,7 +380,7 @@ WITH temporary_uploads AS (SELECT
     -- LIMIT must be done seperately from the 'uploaded = False' because else LIMIT dominates.
     SELECT * FROM temporary_uploads
     WHERE contract_number IS NOT NULL
-    LIMIT 10000;''')
+    LIMIT 100;''')
 
 conn.commit()
 
@@ -491,33 +493,6 @@ cur.execute('''UPDATE selection_uploads_registrations
 SET row_number = row_number::text;''')
 conn.commit()
 
-# # Select all rows and fetch them all
-# cur.execute('''SELECT
-#
-#     row_number::text,
-#     label::text,
-#     country::text,
-#     name_partner::text,
-#     id_planting_site::text,
-#     name_id_planting_site::text,
-#     geometry::text,
-#     CAST(contract_number_match_airtable AS TEXT) AS contract_number_match_airtable,
-#     CAST(contract_number AS TEXT) AS contract_number,
-#     polygon::text,
-#     ecosia_site_id::text,
-#     monitor_check::text,
-#     CAST(area_ha AS TEXT) AS area_ha,
-#     tree_number::text,
-#     user_name_enumerator::text,
-#     site_registration_date::text,
-#     planting_date::text,
-#     landscape_element::text
-#
-#     FROM selection_uploads_registrations;''')
-#
-# conn.commit()
-
-
 # Select all rows and fetch them all
 cur.execute('''SELECT * FROM selection_uploads_registrations;''')
 conn.commit()
@@ -538,31 +513,6 @@ for row in rows_dict:
             entities[columns[i]] = row[i].strip()
     entities_list.append(entities.copy())
     print('FREEK:', entities_list)
-
-
-# try:
-#     with Client(
-#         config_path="/app/tmp/pyodk_config.ini",
-#         cache_path="/app/tmp/pyodk_cache.ini",
-#     ) as client:
-#         print("client open")
-#         client.entities.merge(
-#             entities_list,
-#             entity_list_name="registration_trees",
-#             project_id=1,
-#             match_keys=["label"],
-#             add_new_properties=True,
-#             update_matched=True,
-#             delete_not_matched=True,
-#             source_label_key="label",
-#             source_keys=None,
-#             create_source=None,
-#             source_size=None,
-#         )
-# except PyODKError as err:
-#     print(f"PyODK error occurred: {err}")
-# except Exception as err:
-#     print(f"Unexpected error occurred: {err}")
 
 
 #Connect to ODK central server and use the merge command
