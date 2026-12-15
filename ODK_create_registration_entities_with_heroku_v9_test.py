@@ -31,13 +31,6 @@ password = "{password}"
 default_project_id = {default_project_id}
 """
 
-# Enable pyodk logging to see detailed error and request messages
-# logging.basicConfig()
-# pyodk_log = logging.getLogger("pyodk")
-# pyodk_log.setLevel(logging.DEBUG)
-# pyodk_log.propagate = True
-
-
 # Define a writable path (/app/tmp is a writable directory on Heroku)
 file_path = "/app/tmp/pyodk_config.ini"
 
@@ -380,7 +373,7 @@ WITH temporary_uploads AS (SELECT
     -- LIMIT must be done seperately from the 'uploaded = False' because else LIMIT dominates.
     SELECT * FROM temporary_uploads
     WHERE contract_number IS NOT NULL
-    LIMIT 100;''')
+    LIMIT 10;''')
 
 conn.commit()
 
@@ -453,7 +446,7 @@ conn.commit()
 
 
 # Set instances to monitoring by giving them a '1' value. This is the filter for ODK Collect to monitor specific sites
-cur.execute('''UPDATE getodk_entities_upload_table_registrations
+cur.execute('''UPDATE selection_uploads_registrations
 SET monitor_check = '1'
 WHERE ecosia_site_id IN %s OR ecosia_site_id IN %s;''', (tuple_contracts, tuple_identifiers))
 conn.commit()
@@ -512,7 +505,8 @@ for row in rows_dict:
         if isinstance(row[i], str):
             entities[columns[i]] = row[i].strip()
     entities_list.append(entities.copy())
-    print('FREEK:', entities_list)
+    #print('FREEK:', entities_list)
+
 
 
 #Connect to ODK central server and use the merge command
