@@ -21,8 +21,13 @@ import psutil
 process = psutil.Process(os.getpid())
 
 def memory_usage(step):
-    mem = process.memory_info().rss / 1024 / 1024
-    print(f"MEMORY CHECK - {step}: {mem:.2f} MB")
+    mem = process.memory_info()
+
+    print(
+        f"MEMORY CHECK - {step}: "
+        f"RSS={mem.rss / 1024 / 1024:.2f} MB | "
+        f"VMS={mem.vms / 1024 / 1024:.2f} MB"
+    )
 
 memory_usage("START")
 
@@ -386,22 +391,23 @@ WITH temporary_uploads AS (SELECT
     landscape_element
 
     FROM getodk_entities_upload_table_registrations
-    WHERE uploaded = False)
+    WHERE uploaded = False
+    AND contract_number IS NOT NULL)
 
     -- LIMIT must be done seperately from the 'uploaded = False' because else LIMIT dominates.
     SELECT * FROM temporary_uploads
-    WHERE contract_number IS NOT NULL
+    WHERE row_number = 1
     LIMIT 10;''')
 
 conn.commit()
 
 memory_usage("After creating selection_uploads_registrations")
 
-cur.execute('''DELETE FROM selection_uploads_registrations WHERE row_number > 1;''')
+#cur.execute('''DELETE FROM selection_uploads_registrations WHERE row_number > 1;''')
 
-conn.commit()
+#conn.commit()
 
-memory_usage("After row number delte")
+#memory_usage("After row number delte")
 
 cur.execute('''SELECT polygon, ecosia_site_id FROM selection_uploads_registrations
 WHERE polygon IS NOT NULL;''')
@@ -473,7 +479,7 @@ contract_number_match_airtable = ANY(%s);''', (list_identifiers, list_contracts)
 
 conn.commit()
 
-memory_usage("Before update monitoring check to 0")
+memory_usage("After update monitoring check to 1")
 
 # # Set instances to monitoring by giving them a '1' value. This is the filter for ODK Collect to monitor specific sites
 # cur.execute('''UPDATE selection_uploads_registrations
@@ -549,13 +555,19 @@ memory_usage("Before Client open")
 #Connect to ODK central server and use the merge command
 client = Client(config_path="/app/tmp/pyodk_config.ini", cache_path="/app/tmp/pyodk_cache.ini")
 
+memory_usage("BEFORE CLIENT OPEN")
+
 client.open()
 
-print('client open')
+memory_usage("AFTER CLIENT OPEN")
+
+print("ODK CLIENT OPENED")
+
+memory_usage("BEFORE MERGE")
 
 client.entities.merge(entities_list, entity_list_name='registration_trees', project_id=1, match_keys=None, add_new_properties=True, update_matched=True, delete_not_matched=False, source_label_key='label', source_keys=None,create_source=None, source_size=None)
 
-memory_usage("Client opening")
+memory_usage("AFTER MERGE")
 
 client.close()
 
