@@ -17,9 +17,7 @@ import os
 import psutil
 import inspect
 
-print("PYODK VERSION:", client.__class__.__module__)
-
-print(inspect.getsource(client.entities.merge))
+print(inspect.getsource(type(client.entities).merge))
 
 
 # Set up memory monitoring
