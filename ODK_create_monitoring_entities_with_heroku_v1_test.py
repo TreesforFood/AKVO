@@ -25,27 +25,27 @@ PROJECT_ID = 1
 DATASET_NAME = "registration_trees"
 
 
-default_project_id = 1
+# default_project_id = 1
+#
+# # Define the file content
+# file_content = f"""[central]
+# base_url = "{base_url}"
+# username = "{username}"
+# password = "{password}"
+# default_project_id = {default_project_id}
+# """
 
-# Define the file content
-file_content = f"""[central]
-base_url = "{base_url}"
-username = "{username}"
-password = "{password}"
-default_project_id = {default_project_id}
-"""
 
 
-
-# Define a writable path (/app/tmp is a writable directory on Heroku)
-file_path = "/app/tmp/pyodk_config.ini"
-
-# Create the directory if it doesn't exist
-os.makedirs(os.path.dirname(file_path), exist_ok=True)
-
-# Write the configuration to the file
-with open(file_path, "w") as file:
-    file.write(file_content)
+# # Define a writable path (/app/tmp is a writable directory on Heroku)
+# file_path = "/app/tmp/pyodk_config.ini"
+#
+# # Create the directory if it doesn't exist
+# os.makedirs(os.path.dirname(file_path), exist_ok=True)
+#
+# # Write the configuration to the file
+# with open(file_path, "w") as file:
+#     file.write(file_content)
 
 
 # Connect to the Postgresql database on Heroku
