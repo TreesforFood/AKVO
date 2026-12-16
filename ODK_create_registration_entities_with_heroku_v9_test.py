@@ -399,7 +399,7 @@ WITH temporary_uploads AS (SELECT
     -- LIMIT must be done seperately from the 'uploaded = False' because else LIMIT dominates.
     SELECT * FROM temporary_uploads
     WHERE row_number = 1
-    LIMIT 10;''')
+    LIMIT 5000;''')
 
 conn.commit()
 
@@ -532,54 +532,56 @@ conn.commit()
 cur.execute('''SELECT * FROM selection_uploads_registrations;''')
 conn.commit()
 
-memory_usage("Before fetch all")
+print('all rows processed')
 
-rows_dict = cur.fetchall()
+#memory_usage("Before fetch all")
 
-memory_usage("After fetch all")
+# rows_dict = cur.fetchall()
+#
+# memory_usage("After fetch all")
+#
+# # Convert the postgres data into a dictionary and place these dictionaries into a list
+# columns = []
+# entities_list = []
+# entities = {}
+# for column in cur.description:
+#     columns.append(column[0].lower())
+# for row in rows_dict:
+#     for i in range(len(row)):
+#         entities[columns[i]] = row[i]
+#         if isinstance(row[i], str):
+#             entities[columns[i]] = row[i].strip()
+#     entities_list.append(entities.copy())
+#     #print('FREEK:', entities_list)
+#
+# memory_usage("Before Client open")
+#
+# #Connect to ODK central server and use the merge command
+# client = Client(config_path="/app/tmp/pyodk_config.ini", cache_path="/app/tmp/pyodk_cache.ini")
+#
+# print("PYODK MERGE IMPLEMENTATION:")
+#
+# print(inspect.getsource(type(client.entities).merge))
+# print("GET_TABLE IMPLEMENTATION:")
+# print(inspect.getsource(type(client.entities).get_table))
+#
+# print("_PREP_DATA_FOR_MERGE IMPLEMENTATION:")
+# print(inspect.getsource(type(client.entities)._prep_data_for_merge))
+#
+# client.entities.merge(entities_list, entity_list_name='registration_trees', project_id=1, match_keys=None, add_new_properties=True, update_matched=False, delete_not_matched=False, source_label_key='label', source_keys=None,create_source=None, source_size=None)
+#
+# client.close()
+#
+# memory_usage("After client open")
 
-# Convert the postgres data into a dictionary and place these dictionaries into a list
-columns = []
-entities_list = []
-entities = {}
-for column in cur.description:
-    columns.append(column[0].lower())
-for row in rows_dict:
-    for i in range(len(row)):
-        entities[columns[i]] = row[i]
-        if isinstance(row[i], str):
-            entities[columns[i]] = row[i].strip()
-    entities_list.append(entities.copy())
-    #print('FREEK:', entities_list)
-
-memory_usage("Before Client open")
-
-#Connect to ODK central server and use the merge command
-client = Client(config_path="/app/tmp/pyodk_config.ini", cache_path="/app/tmp/pyodk_cache.ini")
-
-print("PYODK MERGE IMPLEMENTATION:")
-
-print(inspect.getsource(type(client.entities).merge))
-print("GET_TABLE IMPLEMENTATION:")
-print(inspect.getsource(type(client.entities).get_table))
-
-print("_PREP_DATA_FOR_MERGE IMPLEMENTATION:")
-print(inspect.getsource(type(client.entities)._prep_data_for_merge))
-
-client.entities.merge(entities_list, entity_list_name='registration_trees', project_id=1, match_keys=None, add_new_properties=True, update_matched=False, delete_not_matched=False, source_label_key='label', source_keys=None,create_source=None, source_size=None)
-
-client.close()
-
-memory_usage("After client open")
-
-cur.execute('''UPDATE getodk_entities_upload_table_registrations
-SET uploaded = TRUE
-FROM selection_uploads_registrations
-WHERE getodk_entities_upload_table_registrations.label = selection_uploads_registrations.label;''')
-
-conn.commit()
-
-print('update database')
+# cur.execute('''UPDATE getodk_entities_upload_table_registrations
+# SET uploaded = TRUE
+# FROM selection_uploads_registrations
+# WHERE getodk_entities_upload_table_registrations.label = selection_uploads_registrations.label;''')
+#
+# conn.commit()
+#
+# print('update database')
 
 #cur.execute('''DROP TABLE selection_uploads_registrations;''')
 cur.close()
