@@ -127,6 +127,11 @@ for i in list_identifiers:
 
 tuple_identifiers = tuple(list_identifiers_clean)
 
+
+# 0. Drop table first to create a new one
+cur.execute('''DROP TABLE IF EXISTS updates_check_monitoring;''')
+
+
 # 1. Create the table with the full dataset (no LIMIT)
 cur.execute('''
 CREATE TABLE updates_check_monitoring AS
