@@ -167,6 +167,22 @@ with conn.cursor(cursor_factory=RealDictCursor) as cur:
     cur.execute(f'SELECT * FROM "{table_name}"')
     rows = cur.fetchall()
 
+
+# get the uuid's from the entity list to update:
+response = requests.get(
+    f"{BASE_URL}/projects/{project_id}/datasets/{dataset_name}/entities",
+    headers=headers
+)
+response.raise_for_status()
+
+entities = response.json()
+
+# Extract the uuid (and optionally the label) for each Entity
+for entity in entities:
+    print(entity["uuid"], entity["currentVersion"]["label"])
+    
+
+
 # Create updates
 updates = []
 
