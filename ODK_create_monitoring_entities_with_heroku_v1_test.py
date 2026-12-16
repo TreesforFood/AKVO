@@ -132,9 +132,9 @@ cur.execute('''
 CREATE TABLE updates_check_monitoring AS
 SELECT ecosia_site_id, contract_number_match_airtable, monitor_check
 FROM getodk_entities_upload_table_registrations
-WHERE monitor_check = '1'
+WHERE monitor_check = '1';''')
 
-UPDATE updates_check_monitoring
+cur.execute('''UPDATE updates_check_monitoring
 SET monitor_check = '0';''')
 
 cur.execute('''UPDATE updates_check_monitoring
