@@ -402,7 +402,7 @@ WITH temporary_uploads AS (SELECT
     -- LIMIT must be done seperately from the 'uploaded = False' because else LIMIT dominates.
     SELECT * FROM temporary_uploads
     WHERE row_number = 1
-    LIMIT 10;''')
+    LIMIT 5000;''')
 
 conn.commit()
 
@@ -486,13 +486,6 @@ conn.commit()
 
 memory_usage("After update monitoring check to 1")
 
-# # Set instances to monitoring by giving them a '1' value. This is the filter for ODK Collect to monitor specific sites
-# cur.execute('''UPDATE selection_uploads_registrations
-# SET monitor_check = '1'
-# WHERE ecosia_site_id IN %s OR ecosia_site_id IN %s;''', (tuple_contracts, tuple_identifiers))
-# conn.commit()
-
-memory_usage("Before replace string")
 
 # Remove the WKT format ('POLYGON(( etc))')
 cur.execute('''UPDATE selection_uploads_registrations
@@ -536,27 +529,6 @@ cur.execute('''SELECT * FROM selection_uploads_registrations;''')
 
 conn.commit()
 
-# memory_usage("Before fetch all")
-#
-# rows_dict = cur.fetchall()
-#
-# memory_usage("After fetch all")
-
-# # Convert the postgres data into a dictionary and place these dictionaries into a list
-# columns = []
-# entities_list = []
-# entities = {}
-# for column in cur.description:
-#     columns.append(column[0].lower())
-# for row in rows_dict:
-#     for i in range(len(row)):
-#         entities[columns[i]] = row[i]
-#         if isinstance(row[i], str):
-#             entities[columns[i]] = row[i].strip()
-#     entities_list.append(entities.copy())
-#     print('OUTPUT ENTITIES LIST', entities_list)
-
-
 # 1. Log in to get a session bearer token
 auth_response = requests.post(
     f"{BASE_URL}/v1/sessions",
@@ -567,6 +539,7 @@ token = auth_response.json()["token"]
 
 table_name = "selection_uploads_registrations"
 
+# This statement also closes the cursor so for the update, I need to reopen the cursor.
 with conn.cursor(cursor_factory=RealDictCursor) as cur:
     cur.execute(f'SELECT * FROM "{table_name}"')
     rows = cur.fetchall()
@@ -607,10 +580,12 @@ upload_response = requests.post(
 
 upload_response.raise_for_status()
 
-cur.execute('''UPDATE getodk_entities_upload_table_registrations
-SET uploaded = TRUE
-FROM selection_uploads_registrations
-WHERE getodk_entities_upload_table_registrations.label = selection_uploads_registrations.label;''')
+# Open the cursor again and update.
+with conn.cursor() as cur:
+    cur.execute('''UPDATE getodk_entities_upload_table_registrations
+    SET uploaded = TRUE
+    FROM selection_uploads_registrations
+    WHERE getodk_entities_upload_table_registrations.label = selection_uploads_registrations.label;''')
 
 conn.commit()
 
