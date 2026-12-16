@@ -205,7 +205,7 @@ payload = {
 }
 
 
-update_response = requests.patch(
+update_response = requests.post(
     #f"{BASE_URL}/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities/{entity_uuid}",
     f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities",
     headers=headers,
