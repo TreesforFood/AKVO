@@ -397,12 +397,15 @@ WITH temporary_uploads AS (SELECT
 
     FROM getodk_entities_upload_table_registrations
     WHERE uploaded = False
-    AND contract_number IS NOT NULL)
+    AND contract_number IS NOT NULL
+    AND (
+    polygon IS NOT NULL
+    OR centroid_coord IS NOT NULL))
 
     -- LIMIT must be done seperately from the 'uploaded = False' because else LIMIT dominates.
     SELECT * FROM temporary_uploads
     WHERE row_number = 1
-    LIMIT 5000;''')
+    LIMIT 10000;''')
 
 conn.commit()
 
@@ -587,6 +590,10 @@ with conn.cursor() as cur:
     FROM selection_uploads_registrations
     WHERE getodk_entities_upload_table_registrations.label = selection_uploads_registrations.label;''')
 
-conn.commit()
+    conn.commit()
+
+    #cur.execute('''DROP TABLE selection_uploads_registrations;''')
+
+    #conn.commit()
 
 conn.close()
