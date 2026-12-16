@@ -209,7 +209,6 @@ update_response = requests.patch(
     #f"{BASE_URL}/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities/{entity_uuid}",
     f"{BASE_URL}/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities/",
     headers=headers,
-    params=params,
     json=payload
 )
 
