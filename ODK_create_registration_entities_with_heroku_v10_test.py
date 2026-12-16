@@ -398,9 +398,7 @@ WITH temporary_uploads AS (SELECT
     FROM getodk_entities_upload_table_registrations
     WHERE uploaded = False
     AND contract_number IS NOT NULL
-    AND (
-    polygon IS NOT NULL
-    OR centroid_coord IS NOT NULL))
+    AND polygon IS NOT NULL)
 
     -- LIMIT must be done seperately from the 'uploaded = False' because else LIMIT dominates.
     SELECT * FROM temporary_uploads
