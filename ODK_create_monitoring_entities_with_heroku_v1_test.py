@@ -14,6 +14,7 @@ import psycopg2
 from sqlalchemy import create_engine
 import requests
 import os
+from psycopg2.extras import RealDictCursor
 
 
 # Retrieve environment variables
