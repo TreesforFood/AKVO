@@ -142,10 +142,11 @@ WHERE monitor_check = '1';''')
 cur.execute('''UPDATE updates_check_monitoring
 SET monitor_check = '0';''')
 
+# Set all sites that need to be monitored to 1
 cur.execute('''UPDATE updates_check_monitoring
 SET monitor_check = '1'
 WHERE ecosia_site_id = ANY(%s) OR
-contract_number_match_airtable = ANY(%s)''', (tuple_contracts, tuple_identifiers))
+contract_number_match_airtable = ANY(%s);''', (list_identifiers, list_contracts))
 
 conn.commit()
 
