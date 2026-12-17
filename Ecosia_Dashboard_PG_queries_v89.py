@@ -1328,6 +1328,7 @@ NOT EXISTS (SELECT 1 FROM akvo_tree_registration_areas_updated --The problem wit
 WHERE akvo_tree_registration_areas_updated.identifier_akvo = akvo_tree_registration_areas_integrated.identifier_akvo
 AND akvo_tree_registration_areas_updated.instance = akvo_tree_registration_areas_integrated.instance);'''
 
+conn.commit()
 
 # Make a copy of the table UPDATES to create a seperate EDIT table to do the editing (only need to do this once!
 # Once this is done, the table will only be updated)
