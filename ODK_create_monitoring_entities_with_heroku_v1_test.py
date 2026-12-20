@@ -162,72 +162,74 @@ token = auth_response.json()["token"]
 
 table_name = "selection_uploads_registrations"
 
-# This statement also closes the cursor so for the update, I need to reopen the cursor.
-with conn.cursor(cursor_factory=RealDictCursor) as cur:
-    cur.execute(f'SELECT * FROM "{table_name}"')
-    rows = cur.fetchall()
-
+uuid_dict = {}
 
 # get the uuid's from the entity list to update:
 response = requests.get(
-    f"{BASE_URL}/projects/{project_id}/datasets/{dataset_name}/entities",
+    f"{BASE_URL}/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities",
     headers=headers
 )
+
 response.raise_for_status()
 
-entities = response.json()
-
-# Extract the uuid (and optionally the label) for each Entity
-for entity in entities:
-    print(entity["uuid"], entity["currentVersion"]["label"])
-    
+entities = response.json()["entities"]
+uuid_dict = {entity["uuid"]: entity["currentVersion"]["label"] for entity in entities}
+print(uuid_dict)
 
 
-# Create updates
-updates = []
 
-for row in rows:
-
-    # Extract UUID
-    uuid = str(row["label"])
-
-    # Extract label (if available)
-    label = row.get("label")
-
-    # Put all other columns into data
-    data = {
-        column: str(value) if value is not None else None
-        for column, value in row.items()
-        if column not in ("uuid", "label")
-    }
-
-    update = {
-        "uuid": uuid,
-        "data": data
-    }
-
-    # Only include label if it exists
-    if label is not None:
-        update["label"] = str(label)
-
-    updates.append(update)
-
-# Build final payload
-payload = {
-    "updates": updates,
-    "source": {
-        "name": "update sites to be monitored"
-    }
-}
+# # This statement also closes the cursor so for the update, I need to reopen the cursor.
+# with conn.cursor(cursor_factory=RealDictCursor) as cur:
+#     cur.execute(f'SELECT * FROM "{table_name}"')
+#     rows = cur.fetchall()
+#
 
 
-update_response = requests.post(
-    #f"{BASE_URL}/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities/{entity_uuid}",
-    f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities",
-    headers={"Authorization": f"Bearer {token}"},
-    json=payload
-)
-
-update_response.raise_for_status()
-
-print(update_response.json())
+# # Create updates
+# updates = []
+#
+# for row in rows:
+#
+#     # Extract UUID
+#     uuid = str(row["label"])
+#
+#     # Extract label (if available)
+#     label = row.get("label")
+#
+#     # Put all other columns into data
+#     data = {
+#         column: str(value) if value is not None else None
+#         for column, value in row.items()
+#         if column not in ("uuid", "label")
+#     }
+#
+#     update = {
+#         "uuid": uuid,
+#         "data": data
+#     }
+#
+#     # Only include label if it exists
+#     if label is not None:
+#         update["label"] = str(label)
+#
+#     updates.append(update)
+#
+# # Build final payload
+# payload = {
+#     "updates": updates,
+#     "source": {
+#         "name": "update sites to be monitored"
+#     }
+# }
+#
+#
+# update_response = requests.post(
+#     #f"{BASE_URL}/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities/{entity_uuid}",
+#     f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities",
+#     headers={"Authorization": f"Bearer {token}"},
+#     json=payload
+# )
+#
+# update_response.raise_for_status()
+#
+# print(update_response.json())
