@@ -168,21 +168,42 @@ headers = {
 
 table_name = "selection_uploads_registrations"
 
-uuid_dict = {}
+# uuid_dict = {}
+#
+# # get the uuid's from the entity list to update:
+# response = requests.get(
+#     f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities",
+#     headers=headers
+# )
+#
+# response.raise_for_status()
+#
+#
+# entities = response.json()
+# uuid_dict = {entity["uuid"]: entity["currentVersion"]["label"] for entity in entities}
+# print(uuid_dict)
 
-# get the uuid's from the entity list to update:
-response = requests.get(
-    f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities",
-    headers=headers
-)
-
-response.raise_for_status()
 
 
-entities = response.json()
-uuid_dict = {entity["uuid"]: entity["currentVersion"]["label"] for entity in entities}
+all_entities = []
+url = f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}.svc/Entities?$top=500&$select=__id,label"
+
+while url:
+    response = requests.get(url, headers=headers)
+    response.raise_for_status()
+    data = response.json()
+    all_entities.extend(data["value"])
+
+    # Follow the next page link if it exists
+    next_link = data.get("@odata.nextLink")
+    if next_link:
+        # Strip the base URL, keep only the part after /v1/
+        url = BASE_URL + "/v1/" + next_link.split("/v1/")[1]
+    else:
+        url = None
+
+uuid_dict = {entity["__id"]: entity["label"] for entity in all_entities}
 print(uuid_dict)
-
 
 
 
