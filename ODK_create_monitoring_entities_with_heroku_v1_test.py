@@ -157,8 +157,15 @@ auth_response = requests.post(
     f"{BASE_URL}/v1/sessions",
     json={"email": EMAIL, "password": PASSWORD},
 )
+
 auth_response.raise_for_status()
+
 token = auth_response.json()["token"]
+
+headers = {
+    "Authorization": f"Bearer {token}",
+    "Accept": "application/json",
+}
 
 table_name = "selection_uploads_registrations"
 
