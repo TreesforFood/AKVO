@@ -154,8 +154,7 @@ conn.commit()
 
 # 1. Log in to get a session bearer token
 auth_response = requests.post(
-    f"{BASE_URL}/v1/sessions",
-    json={"email": EMAIL, "password": PASSWORD},
+    f"{BASE_URL}/v1/sessions",json={"email": EMAIL, "password": PASSWORD},
 )
 
 auth_response.raise_for_status()
@@ -173,15 +172,17 @@ uuid_dict = {}
 
 # get the uuid's from the entity list to update:
 response = requests.get(
-    f"{BASE_URL}/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities",
+    f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities",
     headers=headers
 )
 
 response.raise_for_status()
 
-entities = response.json()["entities"]
+
+entities = response.json()
 uuid_dict = {entity["uuid"]: entity["currentVersion"]["label"] for entity in entities}
 print(uuid_dict)
+
 
 
 
