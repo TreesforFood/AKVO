@@ -202,6 +202,7 @@ while url:
         columns = ", ".join(row_data.keys())
         placeholders = ", ".join(["%s"] * len(row_data))  # Use len(row_data), not len(data)
         sql = f"INSERT INTO downloads_uuids_entities_registration_trees ({columns}) VALUES ({placeholders})"
+        conn.commit()
 
     url = data.get("@odata.nextLink")
 
