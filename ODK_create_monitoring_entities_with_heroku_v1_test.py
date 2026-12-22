@@ -197,11 +197,14 @@ while url:
         # 1. Build the dictionary for this single row
         row_data = {"uuid_entity": entity["__id"],  # Use a safe column name (avoid reserved words if possible)
             "label": entity["label"]}
+        print(row_data)
 
         # 2. Build the query for this single row
         columns = ", ".join(row_data.keys())
         placeholders = ", ".join(["%s"] * len(row_data))  # Use len(row_data), not len(data)
         sql = f"INSERT INTO downloads_uuids_entities_registration_trees ({columns}) VALUES ({placeholders})"
+        # Execute the query with the values
+        cur.execute(sql, list(row_data.values()))
         conn.commit()
 
     url = data.get("@odata.nextLink")
