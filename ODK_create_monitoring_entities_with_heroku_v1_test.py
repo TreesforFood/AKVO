@@ -129,27 +129,32 @@ for i in list_identifiers:
 tuple_identifiers = tuple(list_identifiers_clean)
 
 
-# # 0. Drop table first to create a new one
-# cur.execute('''DROP TABLE IF EXISTS updates_check_monitoring;''')
-#
-#
-# # 1. Create the table with the full dataset (no LIMIT)
-# cur.execute('''
-# CREATE TABLE updates_check_monitoring AS
-# SELECT ecosia_site_id, contract_number_match_airtable, monitor_check
-# FROM getodk_entities_upload_table_registrations
-# WHERE monitor_check = '1';''')
-#
-# cur.execute('''UPDATE updates_check_monitoring
-# SET monitor_check = '0';''')
-#
-# # Set all sites that need to be monitored to 1
-# cur.execute('''UPDATE updates_check_monitoring
-# SET monitor_check = '1'
-# WHERE ecosia_site_id = ANY(%s) OR
-# contract_number_match_airtable = ANY(%s);''', (list_identifiers, list_contracts))
-#
-# conn.commit()
+# 0. Drop table first to create a new one
+cur.execute('''DROP TABLE IF EXISTS updates_check_monitoring;''')
+
+cur.execute('''DROP TABLE IF EXISTS downloads_uuids_entities_registration_trees;''')
+
+# 1. Create the table with the full dataset (no LIMIT)
+cur.execute('''
+CREATE TABLE updates_check_monitoring AS
+SELECT ecosia_site_id, contract_number_match_airtable, monitor_check
+FROM getodk_entities_upload_table_registrations
+WHERE monitor_check = '1';''')
+
+cur.execute('''UPDATE updates_check_monitoring
+SET monitor_check = '0';''')
+
+# Set all sites that need to be monitored to 1
+cur.execute('''UPDATE updates_check_monitoring
+SET monitor_check = '1'
+WHERE ecosia_site_id = ANY(%s) OR
+contract_number_match_airtable = ANY(%s);''', (list_identifiers, list_contracts))
+
+conn.commit()
+
+# 1. Create the table to store the downloaded uuid's and label from the entity list 'regisrtation_trees' on ODK Central
+cur.execute('''
+CREATE TABLE downloads_uuids_entities_registration_trees (uuid_entity TEXT, label TEXT);''')
 
 
 # 1. Log in to get a session bearer token
@@ -171,7 +176,7 @@ table_name = "registration_trees"
 
 all_entities = []
 #url = f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}.svc/Entities?$top=10&$select=__id,label"
-url = f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}.svc/Entities?$top=10"
+url = f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}.svc/Entities?$top=50"
 print(url)
 
 uuid_dict = {entity["__id"]: entity["label"] for entity in all_entities}
@@ -191,9 +196,17 @@ while url:
         break
 
     for entity in entities:
-        uuid_dict[entity["__id"]] = entity["label"]
+        # 1. Build the dictionary for this single row
+        row_data = {"uuid_entity": entity["__id"],  # Use a safe column name (avoid reserved words if possible)
+            "label": entity["label"]}
+
+        # 2. Build the query for this single row
+        columns = ", ".join(row_data.keys())
+        placeholders = ", ".join(["%s"] * len(row_data))  # Use len(row_data), not len(data)
+        sql = f"INSERT INTO downloads_uuids_entities_registration_trees ({columns}) VALUES ({placeholders})"
 
     url = data.get("@odata.nextLink")
+
 
 
 
