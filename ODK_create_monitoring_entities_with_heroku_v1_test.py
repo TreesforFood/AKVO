@@ -129,27 +129,27 @@ for i in list_identifiers:
 tuple_identifiers = tuple(list_identifiers_clean)
 
 
-# 0. Drop table first to create a new one
-cur.execute('''DROP TABLE IF EXISTS updates_check_monitoring;''')
-
-
-# 1. Create the table with the full dataset (no LIMIT)
-cur.execute('''
-CREATE TABLE updates_check_monitoring AS
-SELECT ecosia_site_id, contract_number_match_airtable, monitor_check
-FROM getodk_entities_upload_table_registrations
-WHERE monitor_check = '1';''')
-
-cur.execute('''UPDATE updates_check_monitoring
-SET monitor_check = '0';''')
-
-# Set all sites that need to be monitored to 1
-cur.execute('''UPDATE updates_check_monitoring
-SET monitor_check = '1'
-WHERE ecosia_site_id = ANY(%s) OR
-contract_number_match_airtable = ANY(%s);''', (list_identifiers, list_contracts))
-
-conn.commit()
+# # 0. Drop table first to create a new one
+# cur.execute('''DROP TABLE IF EXISTS updates_check_monitoring;''')
+#
+#
+# # 1. Create the table with the full dataset (no LIMIT)
+# cur.execute('''
+# CREATE TABLE updates_check_monitoring AS
+# SELECT ecosia_site_id, contract_number_match_airtable, monitor_check
+# FROM getodk_entities_upload_table_registrations
+# WHERE monitor_check = '1';''')
+#
+# cur.execute('''UPDATE updates_check_monitoring
+# SET monitor_check = '0';''')
+#
+# # Set all sites that need to be monitored to 1
+# cur.execute('''UPDATE updates_check_monitoring
+# SET monitor_check = '1'
+# WHERE ecosia_site_id = ANY(%s) OR
+# contract_number_match_airtable = ANY(%s);''', (list_identifiers, list_contracts))
+#
+# conn.commit()
 
 
 # 1. Log in to get a session bearer token
