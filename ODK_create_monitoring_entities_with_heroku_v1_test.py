@@ -170,7 +170,8 @@ table_name = "registration_trees"
 
 
 all_entities = []
-url = f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}.svc/Entities?$top=10&$select=__id,label"
+#url = f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}.svc/Entities?$top=10&$select=__id,label"
+url = f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}.svc/Entities?$top=10"
 print(url)
 
 uuid_dict = {entity["__id"]: entity["label"] for entity in all_entities}
