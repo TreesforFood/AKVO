@@ -184,16 +184,16 @@ while url:
     response.raise_for_status()
 
     data = response.json()
-    for entity in data["value"]:
+    entities = data.get("value", [])
+    print(f"Fetched {len(entities)} entities from {url}")
+
+    if not entities:
+        break
+
+    for entity in entities:
         uuid_dict[entity["__id"]] = entity["label"]
 
-    next_link = data.get("@odata.nextLink")
-    if next_link:
-        url = BASE_URL + "/v1/" + next_link.split("/v1/")[1]
-    else:
-        url = None
-
-print(len(uuid_dict))
+    url = data.get("@odata.nextLink")
 
 
 
