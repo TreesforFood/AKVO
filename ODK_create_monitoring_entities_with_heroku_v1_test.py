@@ -137,14 +137,14 @@ cur.execute('''DROP TABLE IF EXISTS downloads_uuids_entities_registration_trees;
 # 1. Create the table with the full dataset (no LIMIT)
 cur.execute('''
 CREATE TABLE updates_check_monitoring AS
-SELECT ecosia_site_id, contract_number_match_airtable, monitor_check
-FROM getodk_entities_upload_table_registrations
-WHERE monitor_check = '1';''')
+SELECT label, contract_number_match_airtable, monitor_check
+FROM getodk_entities_upload_table_registrations;''')
+#WHERE monitor_check = '1';''')
 
 cur.execute('''UPDATE updates_check_monitoring
 SET monitor_check = '0';''')
 
-# Set all sites that need to be monitored to 1
+# Set all sites that need to be monitored to 1 by input from Airtable
 cur.execute('''UPDATE updates_check_monitoring
 SET monitor_check = '1'
 WHERE ecosia_site_id = ANY(%s) OR
@@ -152,9 +152,15 @@ contract_number_match_airtable = ANY(%s);''', (list_identifiers, list_contracts)
 
 conn.commit()
 
+# # Select all sites where monitoring check is 1:
+# cur.execute('''SELECT label, contract_number_match_airtable, monitor_check
+# FROM updates_check_monitoring
+# WHERE monitor_check = '1';'''
+
+# conn.commit()
+
 # 1. Create the table to store the downloaded uuid's and label from the entity list 'regisrtation_trees' on ODK Central
-cur.execute('''
-CREATE TABLE downloads_uuids_entities_registration_trees (uuid_entity TEXT, label TEXT);''')
+cur.execute('''CREATE TABLE downloads_uuids_entities_registration_trees (uuid_entity TEXT, label TEXT);''')
 
 
 # 1. Log in to get a session bearer token
@@ -211,59 +217,41 @@ while url:
 
 
 
+# Join the monitoring sites from Airtable with the UUID's from the entity list to create a table
+# (with uuid's) that can be updated
+with conn.cursor(cursor_factory=RealDictCursor) as cur:
+    cur.execute('''SELECT a.uuid_entity, a.label, b.monitor_check FROM downloads_uuids_entities_registration_trees a
+    JOIN updates_check_monitoring b
+    ON a.label = b.label
+    where b.monitor_check = '1';''')
 
-# # This statement also closes the cursor so for the update, I need to reopen the cursor.
-# with conn.cursor(cursor_factory=RealDictCursor) as cur:
-#     cur.execute(f'SELECT * FROM "{table_name}"')
-#     rows = cur.fetchall()
-#
+    rows = cur.fetchall()
 
 
-# # Create updates
-# updates = []
-#
-# for row in rows:
-#
-#     # Extract UUID
-#     uuid = str(row["label"])
-#
-#     # Extract label (if available)
-#     label = row.get("label")
-#
-#     # Put all other columns into data
-#     data = {
-#         column: str(value) if value is not None else None
-#         for column, value in row.items()
-#         if column not in ("uuid", "label")
-#     }
-#
-#     update = {
-#         "uuid": uuid,
-#         "data": data
-#     }
-#
-#     # Only include label if it exists
-#     if label is not None:
-#         update["label"] = str(label)
-#
-#     updates.append(update)
-#
-# # Build final payload
-# payload = {
-#     "updates": updates,
-#     "source": {
-#         "name": "update sites to be monitored"
-#     }
-# }
-#
-#
-# update_response = requests.post(
-#     #f"{BASE_URL}/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities/{entity_uuid}",
-#     f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities",
-#     headers={"Authorization": f"Bearer {token}"},
-#     json=payload
-# )
-#
-# update_response.raise_for_status()
-#
-# print(update_response.json())
+# Create updates
+updates = [
+    {
+        "uuid": str(row["uuid_entity"]),
+        "data": {
+            "monitor_check": "" if row["monitor_check"] is None else str(row["monitor_check"])
+        },
+    } for row in rows]
+
+payload = {
+    "updates": updates,
+    "source": {
+        "name": "updates_check_monitoring"
+    },
+}
+
+
+update_response = requests.post(
+    #f"{BASE_URL}/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities/{entity_uuid}",
+    f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities",
+    headers={"Authorization": f"Bearer {token}"},
+    json=payload
+)
+
+update_response.raise_for_status()
+
+print(update_response.json())
