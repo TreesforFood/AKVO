@@ -137,7 +137,7 @@ cur.execute('''DROP TABLE IF EXISTS downloads_uuids_entities_registration_trees;
 # 1. Create the table with the full dataset (no LIMIT)
 cur.execute('''
 CREATE TABLE updates_check_monitoring AS
-SELECT label, contract_number_match_airtable, monitor_check
+SELECT label, ecosia_site_id, contract_number_match_airtable, monitor_check
 FROM getodk_entities_upload_table_registrations;''')
 #WHERE monitor_check = '1';''')
 
