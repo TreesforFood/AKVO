@@ -220,7 +220,7 @@ while url:
 # Join the monitoring sites from Airtable with the UUID's from the entity list to create a table
 # (with uuid's) that can be updated
 with conn.cursor(cursor_factory=RealDictCursor) as cur:
-    cur.execute('''SELECT a.uuid_entity, a.label, b.monitor_check FROM downloads_uuids_entities_registration_trees a
+    cur.execute('''SELECT DISTINCT a.uuid_entity, a.label, b.monitor_check FROM downloads_uuids_entities_registration_trees a
     JOIN updates_check_monitoring b
     ON a.label = b.label
     where b.monitor_check = '1';''')
