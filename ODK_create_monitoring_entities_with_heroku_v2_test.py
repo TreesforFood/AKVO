@@ -279,6 +279,6 @@ for i in range(0, len(updates), BATCH_SIZE):
 #
 # )
 
-update_response.raise_for_status()
+response.raise_for_status()
 
-print(update_response.json())
+print(response.json())
