@@ -232,6 +232,14 @@ BATCH_SIZE = 1000  # Adjust based on your server's performance/timeouts
 url = f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities"
 headers = {"Authorization": f"Bearer {token}"}
 
+updates = [
+    {
+        "uuid": str(row["uuid_entity"]),
+        "data": {
+            "monitor_check": "" if row["monitor_check"] is None else str(row["monitor_check"])
+        },
+    } for row in rows]
+
 for i in range(0, len(updates), BATCH_SIZE):
     batch = updates[i : i + BATCH_SIZE]
     payload = {
