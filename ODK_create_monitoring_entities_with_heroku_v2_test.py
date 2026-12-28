@@ -25,30 +25,6 @@ PASSWORD = os.environ["ODK_CENTRAL_PASSWORD"]
 PROJECT_ID = 1
 DATASET_NAME = "registration_trees"
 
-
-# default_project_id = 1
-#
-# # Define the file content
-# file_content = f"""[central]
-# base_url = "{base_url}"
-# username = "{username}"
-# password = "{password}"
-# default_project_id = {default_project_id}
-# """
-
-
-
-# # Define a writable path (/app/tmp is a writable directory on Heroku)
-# file_path = "/app/tmp/pyodk_config.ini"
-#
-# # Create the directory if it doesn't exist
-# os.makedirs(os.path.dirname(file_path), exist_ok=True)
-#
-# # Write the configuration to the file
-# with open(file_path, "w") as file:
-#     file.write(file_content)
-
-
 # Connect to the Postgresql database on Heroku
 conn = psycopg2.connect(os.environ["DATABASE_URL"], sslmode='require')
 cur = conn.cursor()
@@ -227,6 +203,11 @@ with conn.cursor(cursor_factory=RealDictCursor) as cur:
 
     rows = cur.fetchall()
 
+    if any(row in ('wdby-gpjm-3g94', 'swk6-9mxv-rsv4', 'yrx5-wwm0-6ryk') for row in rows):
+        for row in rows:
+            if row in ('wdby-gpjm-3g94', 'swk6-9mxv-rsv4', 'yrx5-wwm0-6ryk'):
+                print(row)
+
 
 BATCH_SIZE = 1000  # Adjust based on your server's performance/timeouts
 url = f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities"
@@ -253,31 +234,6 @@ for i in range(0, len(updates), BATCH_SIZE):
     response.raise_for_status()
     print(f"Updated batch {i // BATCH_SIZE + 1} ({len(batch)} entities)")
 
-
-# # Create updates
-# updates = [
-#     {
-#         "uuid": str(row["uuid_entity"]),
-#         "data": {
-#             "monitor_check": "" if row["monitor_check"] is None else str(row["monitor_check"])
-#         },
-#     } for row in rows]
-#
-# payload = {
-#     "updates": updates,
-#     "source": {
-#         "name": "updates_check_monitoring"
-#     },
-# }
-#
-#
-# update_response = requests.post(
-#     #f"{BASE_URL}/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities/{entity_uuid}",
-#     f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}/entities",
-#     headers={"Authorization": f"Bearer {token}"},
-#     json=payload
-#
-# )
 
 response.raise_for_status()
 
