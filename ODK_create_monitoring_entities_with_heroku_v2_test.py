@@ -77,7 +77,7 @@ for x in result:
         #print(contracts)
         try:
             confirmation_monitoring = y['fields']['monitor?']
-            #print(confirmation_monitoring)
+    
             if confirmation_monitoring is True: # Returns true if activated. If not activated it loops into the python Except
                 try:
                     check_availability_identifiers_akvo = y['fields']['sites for monitor']
@@ -127,12 +127,6 @@ contract_number_match_airtable = ANY(%s);''', (list_identifiers_clean, list_cont
 
 conn.commit()
 
-# # Select all sites where monitoring check is 1:
-# cur.execute('''SELECT label, contract_number_match_airtable, monitor_check
-# FROM updates_check_monitoring
-# WHERE monitor_check = '1';'''
-
-# conn.commit()
 
 # 1. Create the table to store the downloaded uuid's and label from the entity list 'regisrtation_trees' on ODK Central
 cur.execute('''CREATE TABLE downloads_uuids_entities_registration_trees (uuid_entity TEXT, label TEXT);''')
@@ -202,11 +196,6 @@ with conn.cursor(cursor_factory=RealDictCursor) as cur:
     ON a.label = b.label;''')
 
     rows = cur.fetchall()
-
-    # if any(row in ('wdby-gpjm-3g94', 'swk6-9mxv-rsv4', 'yrx5-wwm0-6ryk') for row in rows):
-    #     for row in rows:
-    #         if row in ('wdby-gpjm-3g94', 'swk6-9mxv-rsv4', 'yrx5-wwm0-6ryk'):
-    #             print(row)
 
 
 BATCH_SIZE = 1000  # Adjust based on your server's performance/timeouts
