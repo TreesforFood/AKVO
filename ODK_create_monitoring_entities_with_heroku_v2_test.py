@@ -110,12 +110,11 @@ cur.execute('''DROP TABLE IF EXISTS updates_check_monitoring;''')
 
 cur.execute('''DROP TABLE IF EXISTS downloads_uuids_entities_registration_trees;''')
 
-# 1. Create the table with the full dataset (no LIMIT)
+# 1. Create the table with the full dataset (no LIMIT), ALL registered sites
 cur.execute('''
 CREATE TABLE updates_check_monitoring AS
 SELECT label, ecosia_site_id, contract_number_match_airtable, monitor_check
 FROM getodk_entities_upload_table_registrations;''')
-#WHERE monitor_check = '1';''')
 
 cur.execute('''UPDATE updates_check_monitoring
 SET monitor_check = '0';''')
@@ -124,7 +123,7 @@ SET monitor_check = '0';''')
 cur.execute('''UPDATE updates_check_monitoring
 SET monitor_check = '1'
 WHERE ecosia_site_id = ANY(%s) OR
-contract_number_match_airtable = ANY(%s);''', (list_identifiers, list_contracts))
+contract_number_match_airtable = ANY(%s);''', (list_identifiers_clean, list_contracts))
 
 conn.commit()
 
@@ -155,6 +154,7 @@ headers = {
 
 table_name = "registration_trees"
 
+# Get all the UUID's that are in the entity list and store them in a table
 all_entities = []
 url = f"{BASE_URL}/v1/projects/{PROJECT_ID}/datasets/{DATASET_NAME}.svc/Entities?$top=1000"
 print(url)
@@ -194,19 +194,20 @@ while url:
 
 
 # Join the monitoring sites from Airtable with the UUID's from the entity list to create a table
-# (with uuid's) that can be updated
+# (with uuid's) that can be updated. JOIN both tables with the label
 with conn.cursor(cursor_factory=RealDictCursor) as cur:
-    cur.execute('''SELECT DISTINCT a.uuid_entity, a.label, b.monitor_check FROM downloads_uuids_entities_registration_trees a
+    cur.execute('''SELECT DISTINCT a.uuid_entity, a.label, b.monitor_check
+    FROM downloads_uuids_entities_registration_trees a
     JOIN updates_check_monitoring b
     ON a.label = b.label
     where b.monitor_check = '1';''')
 
     rows = cur.fetchall()
 
-    if any(row in ('wdby-gpjm-3g94', 'swk6-9mxv-rsv4', 'yrx5-wwm0-6ryk') for row in rows):
-        for row in rows:
-            if row in ('wdby-gpjm-3g94', 'swk6-9mxv-rsv4', 'yrx5-wwm0-6ryk'):
-                print(row)
+    # if any(row in ('wdby-gpjm-3g94', 'swk6-9mxv-rsv4', 'yrx5-wwm0-6ryk') for row in rows):
+    #     for row in rows:
+    #         if row in ('wdby-gpjm-3g94', 'swk6-9mxv-rsv4', 'yrx5-wwm0-6ryk'):
+    #             print(row)
 
 
 BATCH_SIZE = 1000  # Adjust based on your server's performance/timeouts
