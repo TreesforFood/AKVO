@@ -199,8 +199,7 @@ with conn.cursor(cursor_factory=RealDictCursor) as cur:
     cur.execute('''SELECT DISTINCT a.uuid_entity, a.label, b.monitor_check
     FROM downloads_uuids_entities_registration_trees a
     JOIN updates_check_monitoring b
-    ON a.label = b.label
-    where b.monitor_check = '1';''')
+    ON a.label = b.label;''')
 
     rows = cur.fetchall()
 
